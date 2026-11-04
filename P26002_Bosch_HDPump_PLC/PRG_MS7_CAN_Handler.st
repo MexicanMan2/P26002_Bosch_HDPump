@@ -19,9 +19,9 @@
  *     - Kanal 7  (Tx): ID 16#710 (Oil pressure, Oil temperature, Status OK-Bits)
  *     - Kanal 8  (Tx): ID 16#720 (Fuel temp, Fuel supply press, Status OK-Bits)
  *     - Kanal 9  (Tx): ID 16#730 (Fuel Mass Flow 1, 2, 3, valid Bit)
- *     - Kanal 10 (Tx): ID 16#800 (ERROR_Bits)
- *     - Kanal 11 (Tx): ID 16#900 (Counter LAP, Counter FREE TRIGGER)
- *     - Kanal 12 (Tx): ID 16#910 (RPM Profile - reserviert)
+ *     - Kanal 10 (Tx): ID 16#740 (ERROR_Bits)
+ *     - Kanal 11 (Tx): ID 16#750 (Counter LAP, Counter FREE TRIGGER, RPM Profile ID)
+ *     - Kanal 12 (Tx): ID 16#760 (Set Prail)
  ********************************************************************************)
 PROGRAM PRG_MS7_CAN_Handler
 VAR
@@ -89,15 +89,16 @@ VAR
     fb_w_Fuel_Mass_Flow_3       : FB_CAN_Signal; (* Fuel Mass Flow 3 (Bit 32, 16 Bit) *)
     fb_w_valid_Fuel_Mass_Flow   : FB_CAN_Signal; (* valid Fuel Mass Flow (Bit 48, 1 Bit) *)
 
-    (* Kanal 10: Botschaft 16#800 (2048 dez) *)
+    (* Kanal 10: Botschaft 16#740 (1856 dez) *)
     fb_w_ERROR_Bits             : FB_CAN_Signal; (* ERROR_Bits (Bit 0, 16 Bit) *)
 
-    (* Kanal 11: Botschaft 16#900 (2304 dez) *)
+    (* Kanal 11: Botschaft 16#750 (1872 dez) *)
     fb_w_Counter_LAP            : FB_CAN_Signal; (* Counter Byte 1 (LAP) (Bit 0, 8 Bit) *)
     fb_w_Counter_FREE_TRIGGER   : FB_CAN_Signal; (* Counter Byte 2 (FREE TRIGGER) (Bit 8, 8 Bit) *)
+    fb_w_RPM_Profile            : FB_CAN_Signal; (* RPM Profile ID (Bit 16, 16 Bit) *)
 
-    (* Kanal 12: Botschaft 16#910 (2320 dez) *)
-    fb_w_RPM_Profile            : FB_CAN_Signal; (* RPM Profile (reserviert) *)
+    (* Kanal 12: Botschaft 16#760 (1888 dez) *)
+    fb_w_Set_Prail              : FB_CAN_Signal; (* Set Prail (Bit 0, 16 Bit) *)
 
 (*     (* ======================================================================== *) *)
 (*     (* 4. Lokale Prozessvariablen für ALLE gelesenen Messwerte (Rx)             *) *)
@@ -165,9 +166,9 @@ VAR
     bEnableTx_710               : BOOL := TRUE;
     bEnableTx_720               : BOOL := TRUE;
     bEnableTx_730               : BOOL := TRUE;
-    bEnableTx_800               : BOOL := TRUE;
-    bEnableTx_900               : BOOL := TRUE;
-    bEnableTx_910               : BOOL := FALSE;     (* Reserviert - Standard inaktiv *)
+    bEnableTx_740               : BOOL := TRUE;
+    bEnableTx_750               : BOOL := TRUE;
+    bEnableTx_760               : BOOL := TRUE;
 END_VAR
 
 (* ============================================================================ *)
@@ -186,9 +187,9 @@ IF NOT bConfigDone THEN
     canChannels[7].TxCobId  := 16#710; canChannels[7].RxCobId  := 0;
     canChannels[8].TxCobId  := 16#720; canChannels[8].RxCobId  := 0;
     canChannels[9].TxCobId  := 16#730; canChannels[9].RxCobId  := 0;
-    canChannels[10].TxCobId := 16#800; canChannels[10].RxCobId := 0;
-    canChannels[11].TxCobId := 16#900; canChannels[11].RxCobId := 0;
-    canChannels[12].TxCobId := 16#910; canChannels[12].RxCobId := 0;
+    canChannels[10].TxCobId := 16#740; canChannels[10].RxCobId := 0;
+    canChannels[11].TxCobId := 16#750; canChannels[11].RxCobId := 0;
+    canChannels[12].TxCobId := 16#760; canChannels[12].RxCobId := 0;
 
     bConfigDone := TRUE;
 END_IF;
@@ -335,6 +336,25 @@ fb_engine_RPM(
 );
 rEngine_RPM := fb_engine_RPM.PhysValue;
 
+(* Spiegelung in entkoppelte Task-Schnittstelle CAN_IF.Rx *)
+CAN_IF.Rx.rTecu_cpu       := rTecu_cpu;
+CAN_IF.Rx.rPrail_nom      := rPrail_nom;
+CAN_IF.Rx.rTfuel          := rTfuel;
+CAN_IF.Rx.rToil           := rToil;
+CAN_IF.Rx.rPrail_650      := rPrail_650;
+CAN_IF.Rx.rMsv_divy_angle := rMsv_divy_angle;
+CAN_IF.Rx.rAngle_eng_hdp  := rAngle_eng_hdp;
+CAN_IF.Rx.rTinj           := rTinj;
+CAN_IF.Rx.rPrail_660      := rPrail_660;
+CAN_IF.Rx.rTekp           := rTekp;
+CAN_IF.Rx.rPekp           := rPekp;
+CAN_IF.Rx.rPfuel          := rPfuel;
+CAN_IF.Rx.rEngine_RPM     := rEngine_RPM;
+CAN_IF.Rx.bRxNew          := canChannels[1].RxNew OR canChannels[2].RxNew OR canChannels[3].RxNew OR canChannels[4].RxNew OR canChannels[5].RxNew;
+CAN_IF.bBrokerReady       := bBrokerReady;
+CAN_IF.bBrokerError       := bBrokerError;
+CAN_IF.nBrokerError       := nBrokerErrorID;
+
 (* ============================================================================ *)
 (* 3. SENDEN (Tx): Botschaften packen und alle 100 ms an Broker übergeben       *)
 (* ============================================================================ *)
@@ -346,6 +366,30 @@ END_IF;
 IF ((bContinuousSend AND (nCycleCounter >= nTargetCycles)) OR bSendTriggerManual) THEN
     
     nCycleCounter := 0; (* Zähler zurücksetzen *)
+
+    (* Daten aus entkoppelter Task-Schnittstelle CAN_IF.Tx uebernehmen *)
+    IF CAN_IF.Tx.bValid_RPM THEN
+        rWrite_Set_RPM    := CAN_IF.Tx.rSet_RPM;
+        rWrite_Actual_RPM := CAN_IF.Tx.rActual_RPM;
+        bWrite_valid_RPM  := CAN_IF.Tx.bValid_RPM;
+    END_IF;
+    rWrite_Oil_pressure         := CAN_IF.Tx.rOil_pressure;
+    rWrite_Oil_temperature      := CAN_IF.Tx.rOil_temperature;
+    bWrite_Oil_pressure_OK      := CAN_IF.Tx.bOil_pressure_OK;
+    bWrite_Oil_temperature_OK   := CAN_IF.Tx.bOil_temperature_OK;
+    rWrite_Fuel_temperature     := CAN_IF.Tx.rFuel_temperature;
+    rWrite_Fuel_supply_pressure := CAN_IF.Tx.rFuel_supply_pressure;
+    bWrite_Fuel_temperature_OK  := CAN_IF.Tx.bFuel_temperature_OK;
+    bWrite_Fuel_supply_press_OK := CAN_IF.Tx.bFuel_supply_press_OK;
+    rWrite_Fuel_Mass_Flow_1     := CAN_IF.Tx.rFuel_Mass_Flow_1;
+    rWrite_Fuel_Mass_Flow_2     := CAN_IF.Tx.rFuel_Mass_Flow_2;
+    rWrite_Fuel_Mass_Flow_3     := CAN_IF.Tx.rFuel_Mass_Flow_3;
+    bWrite_valid_Fuel_Mass_Flow := CAN_IF.Tx.bValid_Fuel_Mass_Flow;
+    wWrite_ERROR_Bits           := CAN_IF.Tx.wERROR_Bits;
+    nWrite_Counter_LAP          := CAN_IF.Tx.nCounter_LAP;
+    nWrite_Counter_FREE_TRIGGER := CAN_IF.Tx.nCounter_FREE_TRIGGER;
+    wWrite_RPM_Profile          := CAN_IF.Tx.wRPM_Profile;
+    rWrite_Set_Prail            := CAN_IF.Tx.rSet_Prail;
 
     (* ------------------------------------------------------------------------ *)
     (* Kanal 6: ID 16#700 (Set RPM, Actual RPM, valid RPM)                      *)
@@ -487,7 +531,7 @@ IF ((bContinuousSend AND (nCycleCounter >= nTargetCycles)) OR bSendTriggerManual
         fb_w_valid_Fuel_Mass_Flow(
             CobId      := 16#730,
             StartBit   := 48,
-            BitLength  := 1,
+            BitLength  := 8,
             bWrite     := TRUE,
             WriteValue := SEL(bWrite_valid_Fuel_Mass_Flow, 0.0, 1.0),
             Data       := canChannels[9].TxData
@@ -496,11 +540,11 @@ IF ((bContinuousSend AND (nCycleCounter >= nTargetCycles)) OR bSendTriggerManual
     END_IF;
 
     (* ------------------------------------------------------------------------ *)
-    (* Kanal 10: ID 16#800 (ERROR_Bits)                                         *)
+    (* Kanal 10: ID 16#740 (ERROR_Bits)                                         *)
     (* ------------------------------------------------------------------------ *)
-    IF bEnableTx_800 AND NOT canChannels[10].TxBusy THEN
+    IF bEnableTx_740 AND NOT canChannels[10].TxBusy THEN
         fb_w_ERROR_Bits(
-            CobId      := 16#800,
+            CobId      := 16#740,
             StartBit   := 0,
             BitLength  := 16,
             bWrite     := TRUE,
@@ -511,11 +555,11 @@ IF ((bContinuousSend AND (nCycleCounter >= nTargetCycles)) OR bSendTriggerManual
     END_IF;
 
     (* ------------------------------------------------------------------------ *)
-    (* Kanal 11: ID 16#900 (Counter LAP, Counter FREE TRIGGER)                  *)
+    (* Kanal 11: ID 16#750 (Counter LAP, Counter FREE TRIGGER, RPM Profile ID)  *)
     (* ------------------------------------------------------------------------ *)
-    IF bEnableTx_900 AND NOT canChannels[11].TxBusy THEN
+    IF bEnableTx_750 AND NOT canChannels[11].TxBusy THEN
         fb_w_Counter_LAP(
-            CobId      := 16#900,
+            CobId      := 16#750,
             StartBit   := 0,
             BitLength  := 8,
             bWrite     := TRUE,
@@ -523,26 +567,34 @@ IF ((bContinuousSend AND (nCycleCounter >= nTargetCycles)) OR bSendTriggerManual
             Data       := canChannels[11].TxData
         );
         fb_w_Counter_FREE_TRIGGER(
-            CobId      := 16#900,
+            CobId      := 16#750,
             StartBit   := 8,
             BitLength  := 8,
             bWrite     := TRUE,
             WriteValue := USINT_TO_REAL(nWrite_Counter_FREE_TRIGGER),
             Data       := canChannels[11].TxData
         );
+        fb_w_RPM_Profile(
+            CobId      := 16#750,
+            StartBit   := 16,
+            BitLength  := 16,
+            bWrite     := TRUE,
+            WriteValue := DINT_TO_REAL(WORD_TO_DINT(wWrite_RPM_Profile)),
+            Data       := canChannels[11].TxData
+        );
         canChannels[11].TxReq := TRUE;
     END_IF;
 
     (* ------------------------------------------------------------------------ *)
-    (* Kanal 12: ID 16#910 (RPM Profile - reserviert)                           *)
+    (* Kanal 12: ID 16#760 (Set Prail)                                          *)
     (* ------------------------------------------------------------------------ *)
-    IF bEnableTx_910 AND NOT canChannels[12].TxBusy THEN
-        fb_w_RPM_Profile(
-            CobId      := 16#910,
+    IF bEnableTx_760 AND NOT canChannels[12].TxBusy THEN
+        fb_w_Set_Prail(
+            CobId      := 16#760,
             StartBit   := 0,
             BitLength  := 16,
             bWrite     := TRUE,
-            WriteValue := DINT_TO_REAL(WORD_TO_DINT(wWrite_RPM_Profile)),
+            WriteValue := rWrite_Set_Prail,
             Data       := canChannels[12].TxData
         );
         canChannels[12].TxReq := TRUE;

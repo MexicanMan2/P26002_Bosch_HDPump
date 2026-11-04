@@ -3,7 +3,7 @@
   <symbolconfig:libs/>
   <symbolconfig:processimage/>
   <symbolconfig:pousAndGvls>
-    <children xsi:type="symbolconfig:gvl" flags="NNNNN" name="CAN_Signals"/>
+    <children xsi:type="symbolconfig:gvl" flags="YYYYY" name="CAN_Signals"/>
     <children xsi:type="symbolconfig:gvl" name="GlobalVariables">
       <symbolconfig:variable flags="IIIYI" name="User"/>
       <symbolconfig:variable flags="IIINI" name="OP_List"/>

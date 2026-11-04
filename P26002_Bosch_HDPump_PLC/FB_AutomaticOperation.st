@@ -261,27 +261,16 @@ END_IF
 (* ---------- Subsystem Error Detection ----------- *)
 (* ------------------------------------------------ *)
 
-(* FÜR BOSCHPRÜFSTAND: MFC FEHLER, FU Fehler, Validierungs Probleme?*)
-
-(* IF 	(SUBP_MfcControl.ErrorDetected OR *)
-(*	SUBP_HeaterControl.ErrorDetected) OR *)
-(*	system.ALARM_VORALARM_H2_CT_STBQ1 AND *)
-(*	State <> OP_ERROR_SHUTDOWN AND *)
-(*	State <> OP_ERROR *)
-(* THEN *)
-(*			NextState := OP_ERROR_SHUTDOWN; *)
-(*			IF SUBP_MfcControl.ErrorDetected THEN *)
-(*				ErrMsg := SUBP_MfcControl.ErrMsg; *)
-(*			ELSIF SUBP_HeaterControl.ErrorDetected THEN *)
-(*				ErrMsg := SUBP_HeaterControl.ErrMsg; *)
-(*			ELSIF system.ALARM_VORALARM_H2_CT_STBQ1 THEN *)
-(*				ErrMsg := 'H2 Gas PreAlarm > 5% LowerExplosionLimit - ERROR_SHUTDOWN triggered!'; *)
-(*			ELSE *)
-(*				ErrMsg := 'Unknown Error detected'; *)
-(*			END_IF *)
-(*			Act_StateUpdate; *)
-(*			RETURN; *)
-(* END_IF *)
+(* Subsystem Fehler-Ueberwachung fuer Bosch HDP-Pruefstand *)
+IF (system_state.alarm OR system_state.error) AND
+   State <> OP_ERROR_SHUTDOWN AND
+   State <> OP_ERROR AND
+   State <> OP_INIT THEN
+    NextState := OP_ERROR_SHUTDOWN;
+    ErrMsg := 'System Alarm/Error detected - Automatic Shutdown triggered!';
+    Act_StateUpdate;
+    RETURN;
+END_IF;
 
 (* ------------------------------------------------ *)
 (* --------- Aktualisierung Statemachine ---------- *)

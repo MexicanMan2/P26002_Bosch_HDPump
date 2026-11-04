@@ -30,6 +30,7 @@ MinOutput : REAL := 0.0;
 END_VAR
 
 fbIO_FuelSupply.pressure_tolerance := SupplyFuelPump_pressure_tolerance;
+fbIO_FuelSupply.tank_empty         := HW_DI_FuelTank_Empty;
 ACT_SET_PIDvalues;
 IF NOT init THEN
 	init := TRUE;

@@ -1,16 +1,38 @@
 TYPE UserInput :
 	STRUCT
 		OperationModeReq : BOOL := FALSE; (* TRUE to switch to Automatic Operation Mode *)
-		StandbyModeReq : BOOL := FALSE; (* TRUE to switch to Standby Mode *)
+		ManualModeReq    : BOOL := FALSE; (* TRUE to switch to Manual Mode *)
+		StandbyModeReq   : BOOL := FALSE; (* TRUE to switch to Standby Mode *)
 		reset_Error_byUser : BOOL := FALSE; (* Trigger to reset the Safety Modul in Error State *)
 		EmgStop_Req_byUser: BOOL := FALSE; (* Trigger a EmgStop by Software manually *)
 		
-		(* Sequence Start/Stop Behavior*)
+		(* Sequence Start/Stop Behavior (Automatik) *)
 		start : BOOL := FALSE; (* Start Sequence *)
 		cancel: BOOL := FALSE; (* Cancel Sequence *)
 		
-		(* Sequence Ending Behavior*)
+		(* Sequence Ending Behavior (Automatik) *)
 		skipOP: BOOL := FALSE; (* stop current Sequence and continue with next Sequence*)
 		continuous: BOOL := FALSE; (* Automatically continue with next Sequence *)
+
+		(* ================================================================= *)
+		(* Handbetrieb / Manual Operation Schnittstelle                      *)
+		(* ================================================================= *)
+		(* Antrieb SEW MOVIAXIS *)
+		Manual_DriveStart       : BOOL := FALSE; (* Handbetrieb: Antrieb Start *)
+		Manual_DriveReverse     : BOOL := FALSE; (* Handbetrieb: Drehrichtungsumkehr (TRUE = Rechtslauf) *)
+		Manual_TargetRPM        : REAL := 0.0;   (* Handbetrieb: Solldrehzahl [U/min] *)
+
+		(* Oelkonditionierung *)
+		Manual_OilStart         : BOOL := FALSE; (* Handbetrieb: Oelpumpe Start *)
+		Manual_OilPressure      : REAL := 0.0;   (* Handbetrieb: Oeldruck-Sollwert [bar] *)
+		Manual_OilTemp          : REAL := 0.0;   (* Handbetrieb: Oeltemperatur-Sollwert [Grad C] *)
+
+		(* Kraftstoffversorgung *)
+		Manual_FuelStart        : BOOL := FALSE; (* Handbetrieb: Kraftstoffpumpe Start *)
+		Manual_FuelPressure     : REAL := 0.0;   (* Handbetrieb: Kraftstoffdruck-Sollwert [bar] *)
+
+		(* Huber Thermostat *)
+		Manual_ThermostatStart  : BOOL := FALSE; (* Handbetrieb: Thermostat Umwaelzung Start *)
+		Manual_ThermostatTemp   : REAL := 20.0;  (* Handbetrieb: Thermostat-Temperatursollwert [Grad C] *)
 	END_STRUCT
 END_TYPE

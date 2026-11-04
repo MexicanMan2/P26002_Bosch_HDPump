@@ -1,0 +1,38 @@
+TYPE ST_CAN_Tx :
+	STRUCT
+		(* ID 16#700: Drehzahlen *)
+		rSet_RPM                    : REAL := 0.0;     (* Solldrehzahl [U/min] *)
+		rActual_RPM                 : REAL := 0.0;     (* Istdrehzahl [U/min] *)
+		bValid_RPM                  : BOOL := FALSE;   (* Gültigkeitsbit *)
+
+		(* ID 16#710: Öl *)
+		rOil_pressure               : REAL := 0.0;     (* Öldruck [bar] *)
+		rOil_temperature            : REAL := 0.0;     (* Öltemperatur [°C] *)
+		bOil_pressure_OK            : BOOL := FALSE;   (* Öldruck i.O. *)
+		bOil_temperature_OK         : BOOL := FALSE;   (* Öltemperatur i.O. *)
+
+		(* ID 16#720: Kraftstoff *)
+		rFuel_temperature           : REAL := 0.0;     (* Kraftstofftemperatur [°C] *)
+		rFuel_supply_pressure       : REAL := 0.0;     (* Kraftstoff-Vordruck [bar] *)
+		bFuel_temperature_OK        : BOOL := FALSE;   (* Kraftstofftemp i.O. *)
+		bFuel_supply_press_OK       : BOOL := FALSE;   (* Kraftstoffdruck i.O. *)
+
+		(* ID 16#730: Coriolis Massendurchfluss *)
+		rFuel_Mass_Flow_1           : REAL := 0.0;     (* Massenstrom [kg/h] *)
+		rFuel_Mass_Flow_2           : REAL := 0.0;
+		rFuel_Mass_Flow_3           : REAL := 0.0;
+		bValid_Fuel_Mass_Flow       : BOOL := FALSE;
+
+		(* ID 16#740: Störungsbits *)
+		wERROR_Bits                 : WORD := 16#0000; (* Störungsmaske *)
+
+		(* ID 16#750: Sequenz-, Runden-Zähler & Profil *)
+		nCounter_LAP                : USINT := 0;      (* Aktuelle Runde (1..255) *)
+		nCounter_FREE_TRIGGER       : USINT := 0;
+
+		wRPM_Profile                : WORD := 16#0000; (* Profil-ID *)
+
+		(* ID 16#760: Raildruck-Sollwert *)
+		rSet_Prail                  : REAL := 0.0;     (* Soll-Raildruck [bar] *)
+	END_STRUCT
+END_TYPE

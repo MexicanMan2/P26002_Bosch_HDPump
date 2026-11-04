@@ -1,0 +1,9 @@
+TYPE ST_CAN_Interface :
+	STRUCT
+		Tx          : ST_CAN_Tx;
+		Rx          : ST_CAN_Rx;
+		bBrokerReady: BOOL := FALSE;
+		bBrokerError: BOOL := FALSE;
+		nBrokerError: DINT := 0;
+	END_STRUCT
+END_TYPE

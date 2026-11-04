@@ -1,0 +1,6 @@
+TYPE ST_Drive_Interface :
+	STRUCT
+		Cmd    : ST_Drive_Cmd;
+		Status : ST_Drive_Status;
+	END_STRUCT
+END_TYPE

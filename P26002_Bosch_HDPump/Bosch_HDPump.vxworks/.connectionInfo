@@ -1,0 +1,7 @@
+device name = "Bosch_HDPump" {
+	address = "192.168.178.233";
+	port = 80;
+	timeout = 3;
+	rfs = true;
+	operatingSystem = "vxworks";
+}

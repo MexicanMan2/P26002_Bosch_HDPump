@@ -1,0 +1,30 @@
+TYPE ST_CAN_Rx :
+	STRUCT
+		(* ID 16#456: ECU *)
+		rTecu_cpu                   : REAL := 0.0;     (* ECU CPU-Temperatur [°C] *)
+
+		(* ID 16#650: Hochdruck Rail *)
+		rPrail_nom                  : REAL := 0.0;     (* Raildruck Sollwert ECU [bar] *)
+		rTfuel                      : REAL := 0.0;     (* Kraftstofftemperatur Hochdruck [°C] *)
+		rToil                       : REAL := 0.0;     (* Öltemperatur ECU [°C] *)
+		rPrail_650                  : REAL := 0.0;     (* Raildruck Seite 1 [bar] *)
+
+		(* ID 16#660: MSV & Einspritzung *)
+		rMsv_divy_angle             : REAL := 0.0;     (* MSV Förderwinkel [°KW] *)
+		rAngle_eng_hdp              : REAL := 0.0;     (* Motorwinkel HDP [°KW] *)
+		rTinj                       : REAL := 0.0;     (* Einspritzdauer [us] *)
+		rPrail_660                  : REAL := 0.0;     (* Raildruck Seite 2 [bar] *)
+
+		(* ID 16#670: Niederdruck *)
+		rTekp                       : REAL := 0.0;     (* Temp nach EKP [°C] *)
+		rPekp                       : REAL := 0.0;     (* Druck nach EKP [bar] *)
+		rPfuel                      : REAL := 0.0;     (* Kraftstoffdruck [bar] *)
+
+		(* ID 16#680: Drehzahl *)
+		rEngine_RPM                 : REAL := 0.0;     (* Motordrehzahl ECU [U/min] *)
+
+		(* Diagnose & Status *)
+		bRxNew                      : BOOL := FALSE;   (* Flanke bei neuem Telegramm *)
+		bConnected                  : BOOL := FALSE;   (* CAN-Watchdog aktiv *)
+	END_STRUCT
+END_TYPE

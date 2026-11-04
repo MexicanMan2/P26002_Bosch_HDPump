@@ -1,0 +1,15 @@
+TYPE ST_Drive_Cmd :
+	STRUCT
+		bEnable           : BOOL := FALSE;       (* Antriebsfreigabe *)
+		bResetDrive       : BOOL := FALSE;       (* Störungsquittierung *)
+		bStartSequence    : BOOL := FALSE;       (* Sequenz starten *)
+		bStopSequence     : BOOL := FALSE;       (* Sequenz stoppen *)
+		bDirectionReverse : BOOL := FALSE;       (* FALSE = Linkslauf, TRUE = Rechtslauf *)
+		fColdStartRpm     : REAL := 0.0;         (* Drehzahl Warmfahrphase [U/min] *)
+		fTargetRpmManual  : REAL := 0.0;         (* Hand-Solldrehzahl [U/min] *)
+		fRampAccel        : REAL := 500.0;       (* Beschleunigung [U/s] *)
+		eProfileType      : E_ProfileType := PROFILE_TRIANGLE;
+		stProfileConfig   : ST_ProfileConfig;    (* Profilparameter *)
+		bProfileReady     : BOOL := FALSE;       (* Handshake: Neues Profil ist bereit *)
+	END_STRUCT
+END_TYPE

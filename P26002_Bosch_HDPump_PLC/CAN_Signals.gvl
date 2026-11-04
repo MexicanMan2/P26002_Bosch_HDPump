@@ -43,14 +43,15 @@ VAR_GLOBAL
     rWrite_Fuel_Mass_Flow_3     : REAL  := 0.0;
     bWrite_valid_Fuel_Mass_Flow : BOOL  := TRUE;
 
-    (* ID 16#800 *)
+    (* ID 16#740 *)
     wWrite_ERROR_Bits           : WORD  := 16#0000;
 
-    (* ID 16#900 *)
+    (* ID 16#750 *)
     nWrite_Counter_LAP          : USINT := 1;
     nWrite_Counter_FREE_TRIGGER : USINT := 0;
-
-    (* ID 16#910 (reserviert) *)
     wWrite_RPM_Profile          : WORD  := 16#0000;
-    
+
+    (* ID 16#760 *)
+    rWrite_Set_Prail            : REAL  := 0.0;    (* bar *)
+
 END_VAR

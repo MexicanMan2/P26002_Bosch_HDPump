@@ -65,6 +65,7 @@ VAR
     nActive         : INT;
     candChan        : INT;
     rxCount         : INT;
+    loopIdx         : INT;
 END_VAR
 
 (* Begrenzung der aktiven Kanalanzahl auf 1..32 *)
@@ -175,51 +176,10 @@ UNTIL (fbRecvMsg.Status <> 0) OR (fbRecvMsg.Msg_Left = 0) OR (rxCount > 30)
 END_REPEAT;
 
 (* ============================================================================ *)
-(* 2. SENDEN: Laufende Übertragung überwachen oder neuen Auftrag starten        *)
+(* 2. SENDEN: Laufende Übertragung überwachen & Aufträge abarbeiten            *)
 (* ============================================================================ *)
-IF txActive THEN
-    fbSendMsg(
-        Req        := TRUE,
-        NetNb      := NetNb,
-        CobId      := currTxCobId,
-        Msg_Data   := currTxData,
-        Msg_Length := 8
-    );
-    
-    IF fbSendMsg.Done THEN
-        fbSendMsg(Req := FALSE, NetNb := NetNb, CobId := currTxCobId, Msg_Data := currTxData, Msg_Length := 8);
-        txActive := FALSE;
-        IF activeChan >= 1 AND activeChan <= nActive THEN
-            Channels[activeChan].TxDone := TRUE;
-            Channels[activeChan].TxBusy := FALSE;
-            Channels[activeChan].TxReq  := FALSE;
-        END_IF;
-    ELSIF fbSendMsg.Error THEN
-        fbSendMsg(Req := FALSE, NetNb := NetNb, CobId := currTxCobId, Msg_Data := currTxData, Msg_Length := 8);
-        txActive := FALSE;
-        IF activeChan >= 1 AND activeChan <= nActive THEN
-            Channels[activeChan].TxError := TRUE;
-            Channels[activeChan].TxBusy  := FALSE;
-            Channels[activeChan].TxReq   := FALSE;
-        END_IF;
-    END_IF;
-
-ELSE
-    (* Round-Robin über alle nActive Kanäle *)
-    FOR i := 1 TO nActive DO
-        candChan := ((lastServedChan - 1 + i) MOD nActive) + 1;
-        
-        IF Channels[candChan].TxReq THEN
-            activeChan                := candChan;
-            lastServedChan            := candChan;
-            currTxCobId               := Channels[candChan].TxCobId;
-            currTxData                := Channels[candChan].TxData;
-            Channels[candChan].TxBusy := TRUE;
-            txActive                  := TRUE;
-            EXIT;
-        END_IF;
-    END_FOR;
-    
+FOR loopIdx := 1 TO nActive DO
+    (* 1. Falls eine Übertragung aktiv ist: Status prüfen *)
     IF txActive THEN
         fbSendMsg(
             Req        := TRUE,
@@ -228,7 +188,62 @@ ELSE
             Msg_Data   := currTxData,
             Msg_Length := 8
         );
+        
+        IF fbSendMsg.Done THEN
+            fbSendMsg(Req := FALSE, NetNb := NetNb, CobId := currTxCobId, Msg_Data := currTxData, Msg_Length := 8);
+            txActive := FALSE;
+            IF activeChan >= 1 AND activeChan <= nActive THEN
+                Channels[activeChan].TxDone := TRUE;
+                Channels[activeChan].TxBusy := FALSE;
+                Channels[activeChan].TxReq  := FALSE;
+            END_IF;
+        ELSIF fbSendMsg.Error THEN
+            fbSendMsg(Req := FALSE, NetNb := NetNb, CobId := currTxCobId, Msg_Data := currTxData, Msg_Length := 8);
+            txActive := FALSE;
+            IF activeChan >= 1 AND activeChan <= nActive THEN
+                Channels[activeChan].TxError := TRUE;
+                Channels[activeChan].TxBusy  := FALSE;
+                Channels[activeChan].TxReq   := FALSE;
+            END_IF;
+        ELSE
+            (* Hardware noch beschäftigt (Status = 1) -> im nächsten Zyklus weiterprüfen *)
+            EXIT;
+        END_IF;
     END_IF;
-END_IF;
+
+    (* 2. Falls kein Sendevorgang aktiv ist (oder gerade beendet wurde): Nächsten Auftrag starten *)
+    IF NOT txActive THEN
+        FOR i := 1 TO nActive DO
+            candChan := ((lastServedChan - 1 + i) MOD nActive) + 1;
+            
+            IF Channels[candChan].TxReq THEN
+                activeChan                := candChan;
+                lastServedChan            := candChan;
+                currTxCobId               := Channels[candChan].TxCobId;
+                currTxData                := Channels[candChan].TxData;
+                Channels[candChan].TxBusy := TRUE;
+                txActive                  := TRUE;
+                EXIT;
+            END_IF;
+        END_FOR;
+        
+        IF txActive THEN
+            fbSendMsg(
+                Req        := TRUE,
+                NetNb      := NetNb,
+                CobId      := currTxCobId,
+                Msg_Data   := currTxData,
+                Msg_Length := 8
+            );
+            (* Falls das Telegramm nicht sofort im selben Durchlauf Done ist -> warten auf nächsten Zyklus *)
+            IF NOT fbSendMsg.Done AND NOT fbSendMsg.Error THEN
+                EXIT;
+            END_IF;
+        ELSE
+            (* Keine weiteren Sendeaufträge mehr vorhanden *)
+            EXIT;
+        END_IF;
+    END_IF;
+END_FOR;
 
 END_FUNCTION_BLOCK

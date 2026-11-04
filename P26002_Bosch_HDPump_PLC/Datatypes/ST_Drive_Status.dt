@@ -1,0 +1,17 @@
+TYPE ST_Drive_Status :
+	STRUCT
+		bDriveReady       : BOOL := FALSE;       (* Umrichter betriebsbereit *)
+		bDriveError       : BOOL := FALSE;       (* Umrichter meldet Störung *)
+		bSequenceActive   : BOOL := FALSE;       (* Sequenz läuft gerade *)
+		bLapTrigger       : BOOL := FALSE;       (* Gepulster Rundenwechsel-Trigger *)
+		nCompletedLaps    : UDINT := 0;          (* Bisher absolvierte Runden *)
+		tElapsedTime      : TIME := T#0s;        (* Bisherige Gesamtlaufzeit *)
+		fCurrentRpm       : REAL := 0.0;         (* Berechnete Trajektorien-Solldrehzahl [U/min] *)
+		fTargetRpm        : REAL := 0.0;         (* Effektive Solldrehzahl an Umrichter [U/min] *)
+		rActualRpmNW      : REAL := 0.0;         (* Nockenwellen-Istdrehzahl [U/min] *)
+		rActualRpmMotor   : REAL := 0.0;         (* Motor-Istdrehzahl [U/min] *)
+		rActualCurrent    : REAL := 0.0;         (* Motorstrom *)
+		iStatusWord       : WORD := 16#0000;     (* PE 1 *)
+		iDiagInfo         : WORD := 16#0000;     (* PE 4 *)
+	END_STRUCT
+END_TYPE

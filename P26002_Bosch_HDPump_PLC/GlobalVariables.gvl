@@ -1,21 +1,34 @@
 VAR_GLOBAL
-system : System;
-req_EmgStop_bySoftware : BOOL := FALSE;
-reset_EmgStop : BOOL := FALSE;
+	system : System;
+	req_EmgStop_bySoftware : BOOL := FALSE;
+	reset_EmgStop : BOOL := FALSE;
 
-User : User_InOut;
-OP_List: ARRAY[0..10] OF OPoint;
+	User : User_InOut;
+	OP_List: ARRAY[0..10] OF OPoint;
 
-Thermostat : Thermostat;
-OilConditioning : OilConditioning;
-FuelSupply : FuelSupply;
+	(* Freier Profil-Puffer im RAM (vom SVI-Export ausgenommen) *)
+	(*@SVI: OFF*)
+	aLapData : ARRAY[0..179999] OF REAL;
 
-AutomaticOperation : FB_AutomaticOperation;
-fbThermostat: FB_Thermostat;
-fbOilConditionin: FB_OilConditioning;
-fbFuelSupply: FB_FuelSupply;
+	(* Entkoppelte Task-Schnittstellen *)
+	Drive_IF : ST_Drive_Interface; (* Schnittstelle zwischen MAIN (100ms) und PRG_RPM_Control_1ms (1ms) *)
+	CAN_IF   : ST_CAN_Interface;   (* Schnittstelle zwischen MAIN (100ms) und PRG_MS7_CAN_Handler (10ms) *)
 
-HW_DI_ECU_RUNNING : BOOL; (* Kanal entsprechend benennen! *)
+	(* Geraete-Datenstrukturen *)
+	Thermostat       : Thermostat;
+	OilConditioning  : OilConditioning;
+	FuelSupply       : FuelSupply;
+
+	(* Funktionsbaustein-Instanzen in MAIN *)
+	AutomaticOperation : FB_AutomaticOperation;
+	fbThermostat       : FB_Thermostat;
+	fbOilConditioning  : FB_OilConditioning;
+	fbFuelSupply       : FB_FuelSupply;
+	fbMASS6000         : FB_MASS6000_DP;
+	fbSignalLights     : FB_SignalLights;
+
+	HW_DI_ECU_RUNNING : BOOL; (* Rueckmeldung Bosch MS7 ECU aktiv *)
+	HW_DI_FuelTank_Empty : BOOL; (* Fuellstand Kraftstofftank: TRUE = leer *)
 END_VAR
 
 VAR_GLOBAL RETAIN

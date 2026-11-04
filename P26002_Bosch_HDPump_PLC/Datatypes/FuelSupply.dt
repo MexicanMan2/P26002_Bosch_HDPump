@@ -4,6 +4,7 @@ TYPE FuelSupply :
 		stop:	BOOL;
 		enable: BOOL;
 		running: BOOL;
+		tank_empty : BOOL := FALSE; (* TRUE = Kraftstofftank leer *)
 		
 		SV				: REAL; (* Pressure in bar *)
 		SVreq			: REAL; (* Pressure in bar *)
