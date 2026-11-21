@@ -63,12 +63,15 @@ END_VAR
 (* -------- Enable-Gate -------- *)
 (* ----------------------------- *)
 IF NOT Enable OR system_state.state = SYS_ERROR OR system_state.state = SYS_STANDBY THEN
-	bInitDone := FALSE;
-    State     := OP_INIT;
-    LastState := OP_INIT;
-    Busy      := FALSE;
-    Done      := FALSE;
-    Error     := FALSE;
+	bInitDone      := FALSE;
+    State          := OP_INIT;
+    LastState      := OP_INIT;
+    Busy           := FALSE;
+    Done           := FALSE;
+    Error          := FALSE;
+    start_sequence := FALSE;
+    stop_sequence  := FALSE;
+    prep_settle_timer(IN := FALSE, PT := prep_settle_time);
     IO_User.Input.start := FALSE;
     RETURN;
 END_IF;
@@ -80,6 +83,8 @@ NextState := State;
 Busy  := FALSE;
 Done  := FALSE;
 Error := FALSE;
+start_sequence := FALSE;
+stop_sequence  := FALSE;
 coldStart_RPM := 0.0;
 rpm_rampup.bExecute := FALSE;
 IO_Thermostat.enable := FALSE;
@@ -156,6 +161,7 @@ CASE State OF
 	    (* Ramp up RPM *)
 	    IF bEntry THEN
 	    	rpm_rampup(bExecute := FALSE); (* Einmal zurücksetzen *)
+	    	prep_settle_timer(IN := FALSE, PT := prep_settle_time);
 	    ELSE
 			rpm_rampup(
 			 	bExecute := TRUE,
@@ -167,15 +173,15 @@ CASE State OF
 			);
 		END_IF
 	    
-	    IF IO_Thermostat.SVreached AND
-	    	IO_OilConditioning.pressure_SVreached AND
-	    	IO_OilConditioning.temperature_SVreached THEN
-	    	
-	    	prep_settle_timer.IN := TRUE;
-	    END_IF
+	    prep_settle_timer(
+	    	IN := IO_Thermostat.SVreached AND
+	    	      IO_OilConditioning.pressure_SVreached AND
+	    	      IO_OilConditioning.temperature_SVreached,
+	    	PT := prep_settle_time
+	    );
 	    
 	    IF prep_settle_timer.Q THEN
-	    	IO_FuelSupply.SV := current_OP.Fuel_supply_pressure;
+	    	IO_FuelSupply.SVreq := current_OP.Fuel_supply_pressure;
 	    	IO_FuelSupply.start := TRUE;
 	    END_IF
 	    
@@ -198,8 +204,12 @@ CASE State OF
 		IO_OilConditioning.enable := TRUE;
 		IO_FuelSupply.enable := TRUE;
 		
-	    (* Benzin-Versorgung an*)
-	    (* Nockenwellenantrieb nach Drehzahlvorgabe fahren*)
+	    (* Nockenwellenantrieb-Sequenz im 1-ms-Task starten und Ueberwachen *)
+	    IF bEntry THEN
+	    	start_sequence := TRUE;
+	    ELSIF NOT sequence_active THEN
+	    	NextState := OP_FINISHED;
+	    END_IF;
 	
 	OP_FINISHED:
 	    Busy := FALSE;
@@ -213,7 +223,8 @@ CASE State OF
 	    (* Benzin-Versorgung aus *)
 	    IO_FuelSupply.stop := TRUE;
 	    
-	    (* Nockenwellenantrieb aus*)
+	    (* Nockenwellenantrieb-Sequenz sicher stoppen *)
+	    stop_sequence := TRUE;
 	    
 	    IF IO_User.Input.continuous THEN
 	    	Act_CheckStartConditions;
@@ -227,6 +238,7 @@ CASE State OF
 	OP_ERROR_SHUTDOWN:
 	    Error := TRUE;
 	    Busy := TRUE;
+	    stop_sequence := TRUE;
 	
 	OP_ERROR:
 	    Error := TRUE;

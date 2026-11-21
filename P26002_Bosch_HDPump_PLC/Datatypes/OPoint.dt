@@ -16,5 +16,6 @@ TYPE OPoint :
 		
 		(* Trigger *)
 		waitforTrigger : BOOL := FALSE;
+		
 	END_STRUCT
 END_TYPE

@@ -1,0 +1,7 @@
+TYPE FuelTank_Config :
+	STRUCT
+		name            : STRING(30) := '';
+		min_limit_value : REAL := 0.0;    (* Unterer Grenzwert in g bzw. kg (Tara / Leer) *)
+		max_limit_value : REAL := 8000.0; (* Oberer Grenzwert in g bzw. kg (Voll) *)
+	END_STRUCT
+END_TYPE

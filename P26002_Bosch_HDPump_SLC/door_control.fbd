@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<xml>
+<content>
+<FBDiagram modelClass="FBDiagram" name="door_control" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85">
+<author>lukasweiss</author>
+<versionHistory/>
+<releaseDate>1795257427471</releaseDate>
+<functionalDescription/>
+<createDate>1795257427471</createDate>
+<version>V1.0.1 Alpha</version>
+<variables name="LOCAL">
+<variable delay="0" initialValue="0" modelClass="Variable" name="Doors_Closed" permission="RW" pulsed="false" safetyLevel="SAFE" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+</variables>
+<blocks>
+<block modelPath="GlobalVariables.vc:GlobalVariables/Global Variables/REQ_OPERATION" name="REQ_OPERATION" path="GlobalVariables.vc:REQ_OPERATION" safetyLevel="NORMAL" type="Variable" version="0.0.1">
+<bounds height="12" width="131" x="1090" y="180"/>
+<variable name="I" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="HWConfig.hc:HWConfig/SLC/DOOR_Testing_A_GS_QS1" name="DOOR_Testing_A_GS_QS1" path="HWConfig.hc:SLC/DOOR_Testing_A_GS_QS1" safetyLevel="SAFE" type="Variable" version="0.0.1">
+<bounds height="12" width="171" x="50" y="60"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="HWConfig.hc:HWConfig/SLC/DOOR_Testing_B_GS_QS1" name="DOOR_Testing_B_GS_QS1" path="HWConfig.hc:SLC/DOOR_Testing_B_GS_QS1" safetyLevel="SAFE" type="Variable" version="0.0.1">
+<bounds height="12" width="171" x="50" y="80"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="HWConfig.hc:HWConfig/SLC/DOOR_KW_GS_QS2" name="DOOR_KW_GS_QS2" path="HWConfig.hc:SLC/DOOR_KW_GS_QS2" safetyLevel="SAFE" type="Variable" version="0.0.1">
+<bounds height="12" width="139" x="40" y="180"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="HWConfig.hc:HWConfig/SLC/DOOR_DRIVE_GS_QS3" name="DOOR_DRIVE_GS_QS3" path="HWConfig.hc:SLC/DOOR_DRIVE_GS_QS3" safetyLevel="SAFE" type="Variable" version="0.0.1">
+<bounds height="12" width="152" x="40" y="200"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="HWConfig.hc:HWConfig/SLC/DoorLock_GS_QS1" name="DoorLock_GS_QS1" path="HWConfig.hc:SLC/DoorLock_GS_QS1" safetyLevel="SAFE" type="Variable" version="0.0.1">
+<bounds height="12" width="134" x="1380" y="140"/>
+<variable name="I" permission="W" type="BOOL"/>
+</block>
+<block modelPath="HWConfig.hc:HWConfig/SLC/DoorLock_INFO_A_GS_QS1" name="DoorLock_INFO_A_GS_QS1" path="HWConfig.hc:SLC/DoorLock_INFO_A_GS_QS1" safetyLevel="SAFE" type="Variable" version="0.0.1">
+<bounds height="12" width="177" x="1380" y="180"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="Element/LOCAL/Doors_Closed" name="Doors_Closed" path="Doors_Closed" safetyLevel="SAFE" type="Variable" version="0.0.1">
+<bounds height="12" width="108" x="1110" y="160"/>
+<variable name="I" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/Global Variables/DOORS_SAFE" name="DOORS_SAFE" path="GlobalVariables.vc:DOORS_SAFE" safetyLevel="SAFE" type="Variable" version="0.0.1">
+<bounds height="12" width="108" x="1700" y="160"/>
+<variable name="I" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/Global Variables/AlwaysTrue" name="AlwaysTrue" path="GlobalVariables.vc:AlwaysTrue" safetyLevel="CONSTANT" type="Variable" version="0.0.1">
+<bounds height="12" width="93" x="130" y="40"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/Global Variables/DiscrepancyTime" name="DiscrepancyTime" path="GlobalVariables.vc:DiscrepancyTime" safetyLevel="CONSTANT" type="Variable" version="0.0.1">
+<bounds height="12" width="123" x="50" y="120"/>
+<variable name="Q" permission="R" type="TIME"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/Global Variables/Reset_Emergency_Stop" name="Reset_Emergency_Stop" path="GlobalVariables.vc:Reset_Emergency_Stop" safetyLevel="NORMAL" type="Variable" version="0.0.1">
+<bounds height="12" width="158" x="30" y="290"/>
+<variable name="I" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.safety.SF_Equivalent" name="SF_Equivalent" type="SF_Equivalent" version="0.0.0">
+<bounds height="96" width="221" x="260" y="20"/>
+<variable name="Activate" permission="W" type="BOOL"/>
+<variable name="S_ChannelA" permission="W" type="BOOL"/>
+<variable name="S_ChannelB" permission="W" type="BOOL"/>
+<variable name="Discrepancy" permission="W" type="TIME"/>
+<variable name="Ready" permission="R" type="BOOL"/>
+<variable name="S_EquivalentOut" permission="R" type="BOOL"/>
+<variable name="Error" permission="R" type="BOOL"/>
+<variable name="DiagCode" permission="R" type="INT"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.basic.NOT" name="NOT32" type="NOT" version="0.0.0">
+<bounds height="36" width="84" x="530" y="80"/>
+<variable name="I" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.time.TON" name="TON2" type="TON" version="0.0.0">
+<bounds height="51" width="64" x="630" y="80"/>
+<variable name="IN" permission="W" type="BOOL"/>
+<variable name="PT" permission="W" type="TIME"/>
+<variable name="Q" permission="R" type="BOOL"/>
+<variable name="ET" permission="R" type="TIME"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.basic.RS" name="RS72" type="RS" version="0.0.0">
+<bounds height="51" width="57" x="720" y="90"/>
+<variable name="S" permission="W" type="BOOL"/>
+<variable name="R" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.basic.NOT" name="NOT3222" type="NOT" version="0.0.0">
+<bounds height="36" width="84" x="590" y="250"/>
+<variable name="I" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.basic.RS" name="RS7222" type="RS" version="0.0.0">
+<bounds height="51" width="57" x="690" y="250"/>
+<variable name="S" permission="W" type="BOOL"/>
+<variable name="R" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.basic.NOT" name="NOT322" type="NOT" version="0.0.0">
+<bounds height="36" width="84" x="600" y="310"/>
+<variable name="I" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.basic.RS" name="RS722" type="RS" version="0.0.0">
+<bounds height="51" width="57" x="700" y="310"/>
+<variable name="S" permission="W" type="BOOL"/>
+<variable name="R" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.basic.OR4" name="OR4" type="OR4" version="0.0.0">
+<bounds height="91" width="64" x="800" y="230"/>
+<variable name="In0" permission="W" type="BOOL"/>
+<variable name="In1" permission="W" type="BOOL"/>
+<variable name="In2" permission="W" type="BOOL"/>
+<variable name="In3" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.basic.NOT" name="NOT" type="NOT" version="0.0.0">
+<bounds height="31" width="64" x="880" y="230"/>
+<variable name="I" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.basic.AND4" name="AND4" type="AND4" version="0.0.0">
+<bounds height="91" width="70" x="980" y="140"/>
+<variable name="In0" permission="W" type="BOOL"/>
+<variable name="In1" permission="W" type="BOOL"/>
+<variable name="In2" permission="W" type="BOOL"/>
+<variable name="In3" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.basic.AND" name="AND" type="AND" version="0.0.0">
+<bounds height="51" width="64" x="1270" y="140"/>
+<variable name="A" permission="W" type="BOOL"/>
+<variable name="B" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.basic.AND" name="AND2" type="AND" version="0.0.0">
+<bounds height="51" width="64" x="1580" y="140"/>
+<variable name="A" permission="W" type="BOOL"/>
+<variable name="B" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+</blocks>
+<notes/>
+<connections>
+<connection name="connection">
+<from modelPath="door_control/REQ_OPERATION/Q/PinPort" path="REQ_OPERATION/Q"/>
+<to modelPath="door_control/AND/B/PinPort" path="AND/B"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/DOOR_Testing_A_GS_QS1/Q/PinPort" path="DOOR_Testing_A_GS_QS1/Q"/>
+<to modelPath="door_control/SF_Equivalent/S_ChannelA/PinPort" path="SF_Equivalent/S_ChannelA"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/DOOR_Testing_B_GS_QS1/Q/PinPort" path="DOOR_Testing_B_GS_QS1/Q"/>
+<to modelPath="door_control/SF_Equivalent/S_ChannelB/PinPort" path="SF_Equivalent/S_ChannelB"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/DOOR_KW_GS_QS2/Q/PinPort" path="DOOR_KW_GS_QS2/Q"/>
+<to modelPath="door_control/AND4/In1/PinPort" path="AND4/In1"/>
+</connection>
+<connection name="connection2">
+<from modelPath="door_control/DOOR_KW_GS_QS2/Q/PinPort" path="DOOR_KW_GS_QS2/Q"/>
+<to modelPath="door_control/NOT3222/I/PinPort" path="NOT3222/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/DOOR_DRIVE_GS_QS3/Q/PinPort" path="DOOR_DRIVE_GS_QS3/Q"/>
+<to modelPath="door_control/AND4/In2/PinPort" path="AND4/In2"/>
+</connection>
+<connection name="connection2">
+<from modelPath="door_control/DOOR_DRIVE_GS_QS3/Q/PinPort" path="DOOR_DRIVE_GS_QS3/Q"/>
+<to modelPath="door_control/NOT322/I/PinPort" path="NOT322/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/DoorLock_INFO_A_GS_QS1/Q/PinPort" path="DoorLock_INFO_A_GS_QS1/Q"/>
+<to modelPath="door_control/AND2/B/PinPort" path="AND2/B"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/Doors_Closed/Q/PinPort" path="Doors_Closed/Q"/>
+<to modelPath="door_control/AND/A/PinPort" path="AND/A"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/AND/Q/PinPort" path="AND/Q"/>
+<to modelPath="door_control/DoorLock_GS_QS1/I/PinPort" path="DoorLock_GS_QS1/I"/>
+</connection>
+<connection name="connection2">
+<from modelPath="door_control/AND/Q/PinPort" path="AND/Q"/>
+<to modelPath="door_control/AND2/A/PinPort" path="AND2/A"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/AND2/Q/PinPort" path="AND2/Q"/>
+<to modelPath="door_control/DOORS_SAFE/I/PinPort" path="DOORS_SAFE/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/SF_Equivalent/S_EquivalentOut/PinPort" path="SF_Equivalent/S_EquivalentOut"/>
+<to modelPath="door_control/AND4/In0/PinPort" path="AND4/In0"/>
+</connection>
+<connection name="connection2">
+<from modelPath="door_control/SF_Equivalent/S_EquivalentOut/PinPort" path="SF_Equivalent/S_EquivalentOut"/>
+<to modelPath="door_control/NOT32/I/PinPort" path="NOT32/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/AND4/Q/PinPort" path="AND4/Q"/>
+<to modelPath="door_control/Doors_Closed/I/PinPort" path="Doors_Closed/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/AlwaysTrue/Q/PinPort" path="AlwaysTrue/Q"/>
+<to modelPath="door_control/SF_Equivalent/Activate/PinPort" path="SF_Equivalent/Activate"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/DiscrepancyTime/Q/PinPort" path="DiscrepancyTime/Q"/>
+<to modelPath="door_control/SF_Equivalent/Discrepancy/PinPort" path="SF_Equivalent/Discrepancy"/>
+</connection>
+<connection name="connection2">
+<from modelPath="door_control/DiscrepancyTime/Q/PinPort" path="DiscrepancyTime/Q"/>
+<to modelPath="door_control/TON2/PT/PinPort" path="TON2/PT"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/OR4/Q/PinPort" path="OR4/Q"/>
+<to modelPath="door_control/NOT/I/PinPort" path="NOT/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/NOT/Q/PinPort" path="NOT/Q"/>
+<to modelPath="door_control/AND4/In3/PinPort" path="AND4/In3"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/NOT32/Q/PinPort" path="NOT32/Q"/>
+<to modelPath="door_control/TON2/IN/PinPort" path="TON2/IN"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/TON2/Q/PinPort" path="TON2/Q"/>
+<to modelPath="door_control/RS72/S/PinPort" path="RS72/S"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/RS72/Q/PinPort" path="RS72/Q"/>
+<to modelPath="door_control/OR4/In0/PinPort" path="OR4/In0"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/NOT322/Q/PinPort" path="NOT322/Q"/>
+<to modelPath="door_control/RS722/S/PinPort" path="RS722/S"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/RS722/Q/PinPort" path="RS722/Q"/>
+<to modelPath="door_control/OR4/In2/PinPort" path="OR4/In2"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/NOT3222/Q/PinPort" path="NOT3222/Q"/>
+<to modelPath="door_control/RS7222/S/PinPort" path="RS7222/S"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/RS7222/Q/PinPort" path="RS7222/Q"/>
+<to modelPath="door_control/OR4/In1/PinPort" path="OR4/In1"/>
+</connection>
+<connection name="connection">
+<from modelPath="door_control/Reset_Emergency_Stop/Q/PinPort" path="Reset_Emergency_Stop/Q"/>
+<to modelPath="door_control/RS72/R/PinPort" path="RS72/R"/>
+</connection>
+<connection name="connection2">
+<from modelPath="door_control/Reset_Emergency_Stop/Q/PinPort" path="Reset_Emergency_Stop/Q"/>
+<to modelPath="door_control/RS7222/R/PinPort" path="RS7222/R"/>
+</connection>
+<connection name="connection3">
+<from modelPath="door_control/Reset_Emergency_Stop/Q/PinPort" path="Reset_Emergency_Stop/Q"/>
+<to modelPath="door_control/RS722/R/PinPort" path="RS722/R"/>
+</connection>
+</connections>
+</FBDiagram>
+</content>
+<checksum memoryRepresentation="UTF-8">40e9f53e247ae48d8375251195dc991f</checksum>
+</xml>

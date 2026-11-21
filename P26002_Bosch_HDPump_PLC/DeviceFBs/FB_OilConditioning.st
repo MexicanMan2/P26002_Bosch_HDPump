@@ -1,113 +1,153 @@
 FUNCTION_BLOCK FB_OilConditioning
 VAR_INPUT
-HW_AI_OilTemperature : REAL;
-HW_AI_OilPressure : REAL;
-OilConditioning_pressure_tolerance : REAL;
-OilConditioning_temperature_tolerance : REAL;
+	CAN_AI_OilTemperature : REAL;
+	ActualOilPressure     : REAL; (* Skalierter Oeldruck aus FB_AnalogSensor *)
 END_VAR
 
 VAR_OUTPUT
-HW_AO_OilPressure : REAL;
-HW_DO_EnableOilFan: BOOL;
-HW_DO_EnableOilConditioning: BOOL;
+	HW_AO_OilPressure           : DINT;
+	HW_DO_EnableOilFan          : BOOL;
+	HW_DO_EnableOilConditioning : BOOL;
 END_VAR
 
 VAR_IN_OUT
-fbIO_OilConditioning : OilConditioning;
+	fbIO_OilConditioning : OilConditioning;
 END_VAR
 
 VAR
-max_oil_pressure : REAL := 10; (* bar *)
-max_oil_temperature : REAL := 90; (* °C)*)
+	bRunning                : BOOL := FALSE;
+	voltage_val             : REAL := 0.0;
+	
+	Enable                  : INT := 0;
+	PID_Controller          : Cont_PIDT1_Par;
+	TS                      : REAL := 0.1; (* 100 ms Task-Zykluszeit *)
+	T1                      : REAL := 0.0;
+	MaxOutput               : REAL := 100.0;
+	MinOutput               : REAL := 0.0;
 END_VAR
 
-fbIO_OilConditioning.temperature_tolerance      := OilConditioning_temperature_tolerance;
-fbIO_OilConditioning.pressure_tolerance         := OilConditioning_pressure_tolerance;
-		
-fbIO_OilConditioning.actualOil_pressure := HW_AI_OilPressure;
-fbIO_OilConditioning.actualOil_temperature := HW_AI_OilTemperature;
+(* 1. Konfiguration & Toleranzen pruefen / zuweisen *)
 
+IF fbIO_OilConditioning.Config.pressure_tolerance > 0.0 THEN
+	fbIO_OilConditioning.pressure_tolerance := fbIO_OilConditioning.Config.pressure_tolerance;
+ELSE
+	fbIO_OilConditioning.pressure_tolerance := 0.5;
+END_IF;
 
-(* ENABLE GATE *)
+IF fbIO_OilConditioning.Config.temperature_tolerance > 0.0 THEN
+	fbIO_OilConditioning.temperature_tolerance := fbIO_OilConditioning.Config.temperature_tolerance;
+ELSE
+	fbIO_OilConditioning.temperature_tolerance := 2.0;
+END_IF;
 
+(* 2. Skalierte Messwerte uebernehmen *)
+fbIO_OilConditioning.actualOil_pressure    := ActualOilPressure;
+fbIO_OilConditioning.actualOil_temperature := CAN_AI_OilTemperature;
+
+(* 2b. Prozessueberwachung & Toleranzvergleich (immer aktiv, auch im Standby!) *)
+IF fbIO_OilConditioning.Config.max_oil_pressure > 0.0 THEN
+	fbIO_OilConditioning.overpressure_error := (fbIO_OilConditioning.actualOil_pressure > fbIO_OilConditioning.Config.max_oil_pressure);
+ELSE
+	fbIO_OilConditioning.overpressure_error := (fbIO_OilConditioning.actualOil_pressure > 10.0);
+END_IF;
+
+IF fbIO_OilConditioning.Config.max_oil_temperature > 0.0 THEN
+	fbIO_OilConditioning.overtemperature_error := (fbIO_OilConditioning.actualOil_temperature > fbIO_OilConditioning.Config.max_oil_temperature);
+ELSE
+	fbIO_OilConditioning.overtemperature_error := (fbIO_OilConditioning.actualOil_temperature > 95.0);
+END_IF;
+
+fbIO_OilConditioning.temperature_SVreached := (ABS(fbIO_OilConditioning.actualOil_temperature - fbIO_OilConditioning.setOil_temperature) <= fbIO_OilConditioning.temperature_tolerance);
+fbIO_OilConditioning.pressure_SVreached    := (ABS(fbIO_OilConditioning.actualOil_pressure - fbIO_OilConditioning.setOil_pressure) <= fbIO_OilConditioning.pressure_tolerance);
+
+(* 3. ENABLE GATE *)
 IF NOT fbIO_OilConditioning.enable THEN
+	bRunning := FALSE;
+	Enable   := 0;
 	HW_DO_EnableOilConditioning := FALSE;
 	HW_DO_EnableOilFan := FALSE;
-	HW_AO_OilPressure := 0.0;
+	HW_AO_OilPressure := 0;
 	fbIO_OilConditioning.pressure_SVaccepted := FALSE;
 	fbIO_OilConditioning.temperature_SVaccepted := FALSE;
 	RETURN;
-END_IF
-
-(* Pumpen anschalten *)
-IF fbIO_OilConditioning.start THEN
-	HW_DO_EnableOilConditioning := TRUE;
 ELSE
-	HW_DO_EnableOilConditioning := FALSE;
-END_IF
+	Enable := 3;
+END_IF;
 
-(* Lüfter anschalten *)
-IF (fbIO_OilConditioning.actualOil_temperature - fbIO_OilConditioning.setOil_temperature) > 3*fbIO_OilConditioning.temperature_tolerance 
-	OR fbIO_OilConditioning.actualOil_temperature > max_oil_temperature THEN
+(* 4. Einheitliches, stopp-dominantes Start/Stopp-Handling *)
+IF fbIO_OilConditioning.stop THEN
+	bRunning                   := FALSE;
+	fbIO_OilConditioning.start := FALSE;
+	fbIO_OilConditioning.stop  := FALSE;
+ELSIF fbIO_OilConditioning.start THEN
+	bRunning                   := TRUE;
+	fbIO_OilConditioning.start := FALSE;
+END_IF;
+
+HW_DO_EnableOilConditioning := bRunning;
+
+(* 5. Luefter ansteuern *)
+IF (fbIO_OilConditioning.actualOil_temperature - fbIO_OilConditioning.setOil_temperature) > (3.0 * fbIO_OilConditioning.temperature_tolerance) 
+	OR fbIO_OilConditioning.actualOil_temperature > fbIO_OilConditioning.Config.max_oil_temperature THEN
 	HW_DO_EnableOilFan := TRUE;
 ELSE
 	HW_DO_EnableOilFan := FALSE;
-END_IF
+END_IF;
 
-(* Neuen Sollwert übernehmen *)
+(* 6. Sollwert Druck pruefen & PID-Regler zyklisch ausfuehren *)
+fbIO_OilConditioning.pressure_SVaccepted := INRANGE(
+	Lower := fbIO_OilConditioning.Config.min_oil_pressure,
+	Value := fbIO_OilConditioning.setOil_pressure,
+	Upper := fbIO_OilConditioning.Config.max_oil_pressure
+);
 
-IF ABS(fbIO_OilConditioning.setOil_pressure-HW_AO_OilPressure) > 0.01 THEN
-	
-	IF fbIO_OilConditioning.setOil_pressure < max_oil_pressure THEN
-		fbIO_OilConditioning.pressure_SVaccepted := TRUE;
+IF bRunning AND fbIO_OilConditioning.pressure_SVaccepted THEN
+	(* PID-Regler aufrufen *)
+	PID_Controller(
+		Enable    := Enable,
+		SetValue  := fbIO_OilConditioning.setOil_pressure,
+		ActValue  := fbIO_OilConditioning.actualOil_pressure,
+		PValue    := fbIO_OilConditioning.Config.PID[1],
+		IValue    := fbIO_OilConditioning.Config.PID[2],
+		DValue    := fbIO_OilConditioning.Config.PID[3],
+		TS        := TS,
+		T1        := T1,
+		MaxOutput := MaxOutput,
+		MinOutput := MinOutput
+	);
+	fbIO_OilConditioning.pid_error := PID_Controller.Error;
+
+	(* Ausgangsspannung berechnen und auf Klemme %QD3.2 skalieren (-10V..+10V) *)
+	IF MaxOutput > 0.0 THEN
+		voltage_val := (PID_Controller.OutVar / MaxOutput) * 10.0; (* 0.0 .. 10.0 V *)
+		IF voltage_val < 0.0 THEN
+			voltage_val := 0.0;
+		ELSIF voltage_val > 10.0 THEN
+			voltage_val := 10.0;
+		END_IF;
+
+		(* Symmetrisch skalieren: -10V = -32768, 0V = 0, +10V = 32767 *)
+		HW_AO_OilPressure := REAL_TO_DINT(
+			FUN_ScaleRaw_to_Value(
+				RawValue   := voltage_val,
+				ScaledLow  := -32768.0,
+				ScaledHigh := 32767.0,
+				RawLow     := -10.0,
+				RawHigh    := 10.0
+			)
+		);
 	ELSE
-		fbIO_OilConditioning.pressure_SVaccepted := FALSE;
-	END_IF
-	
-	IF fbIO_OilConditioning.pressure_SVaccepted THEN
-		HW_AO_OilPressure := fbIO_OilConditioning.setOil_pressure;
-	END_IF
-	
-END_IF
-	
-IF fbIO_OilConditioning.setOil_temperature < max_oil_temperature THEN
-	fbIO_OilConditioning.temperature_SVaccepted := TRUE;
+		HW_AO_OilPressure := 0;
+	END_IF;
 ELSE
-	fbIO_OilConditioning.temperature_SVaccepted := FALSE;
-END_IF
-	
+	HW_AO_OilPressure := 0;
+END_IF;
 
-IF ABS(fbIO_OilConditioning.actualOil_temperature-fbIO_OilConditioning.setOil_temperature) < fbIO_OilConditioning.temperature_tolerance THEN
-	fbIO_OilConditioning.temperature_SVreached := TRUE;
-ELSE
-	fbIO_OilConditioning.temperature_SVreached := FALSE;
-END_IF
+(* 7. Sollwert Temperatur pruefen *)
+fbIO_OilConditioning.temperature_SVaccepted := INRANGE(
+	Lower := fbIO_OilConditioning.Config.min_oil_temperature,
+	Value := fbIO_OilConditioning.setOil_temperature,
+	Upper := fbIO_OilConditioning.Config.max_oil_temperature
+);
 
-IF ABS(fbIO_OilConditioning.actualOil_pressure-fbIO_OilConditioning.setOil_pressure) < fbIO_OilConditioning.pressure_tolerance THEN
-	fbIO_OilConditioning.pressure_SVreached := TRUE;
-ELSE
-	fbIO_OilConditioning.pressure_SVreached := FALSE;
-END_IF
-
-;
 END_FUNCTION_BLOCK
-
-
-(* start:	BOOL; *)
-(* stop:	BOOL; *)
-(* enabled: BOOL; *)
-(*  *)
-(* setOil_temperature: REAL; *)
-(* setOil_pressure: REAL; *)
-(*  *)
-(* actualOil_temperature: REAL; *)
-(* actualOil_pressure: REAL; *)
-(*  *)
-(* temperature_tolerance      : REAL := 2; *)
-(* pressure_tolerance         : REAL := 0.5; *)
-(*  *)
-(* temperature_SVaccepted           : BOOL := FALSE; *)
-(* temperature_SVreached            : BOOL := FALSE; *)
-(*  *)
-(* pressure_SVaccepted           : BOOL := FALSE; *)
-(* pressure_SVreached            : BOOL := FALSE; *)

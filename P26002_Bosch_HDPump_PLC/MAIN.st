@@ -28,17 +28,37 @@ VAR
 
 	(* Temporaere Messdaten / E/A *)
 	mass6000_raw_data  : ARRAY [0..19] OF BYTE;
+	rMassflowMax       : REAL := 0.0;
+	rMassflowDiffPct   : REAL := 0.0;
 END_VAR
 
-(* 1. Safety und Not-Aus einlesen *)
+(* 0. Systeminitialisierung beim ersten Start *)
+IF NOT system.is_init THEN
+	ACT_InitSystem;
+	system.is_init := TRUE;
+END_IF;
+
+(* 1. Safety und Not-Aus einlesen (Eingabe) *)
 ACT_EmgStop_bySoftware;
 ACT_READ_SafetyStatus;
 
-(* 2. Fehler und Warnungen aggregieren *)
+(* 2. Analogsensoren & Coriolis einlesen und skalieren (Eingabe) *)
+ACT_Devices_Sensors;
+
+(* 3. User.Settings zyklisch an Geraete-Konfigurationen spiegeln *)
+ACT_SyncSettings;
+
+(* 4. Fehler und Warnungen aggregieren (vor StateMachine fuer sofortige Reaktion) *)
 ACT_CheckErrors;
 ACT_CheckWarnings;
 
-(* 3. Statusampel zyklisch berechnen *)
+(* 5. Pruefstands-Zustandsautomat & Automatik-Manager (Verarbeitung) *)
+ACT_StateMachine;
+
+(* 6. Konditionierungs-Geraete ansteuern (Ausgabe im selben Zyklus) *)
+ACT_Devices_Conditioning;
+
+(* 7. Statusampel zyklisch berechnen *)
 fbSignalLights(
 	State        := system.state,
 	Alarm        := system.alarm OR system.error,
@@ -47,16 +67,10 @@ fbSignalLights(
 	UserOut      := User.Output
 );
 
-(* 4. Pruefstands-Zustandsautomat & Automatik-Manager *)
-ACT_StateMachine;
-
-(* 5. Konditionierungs-Geraete aufrufen (Oel, Kraftstoff, Thermostat, Coriolis) *)
-ACT_Devices_Conditioning;
-
-(* 6. Entkoppelte Task-Schnittstellen synchronisieren (Drive_IF, CAN_IF) *)
+(* 8. Entkoppelte Task-Schnittstellen synchronisieren (Drive_IF, CAN_IF) *)
 ACT_TaskInterface_Sync;
 
-(* 7. Uebergabe an User.Output (HMI) und RETAIN-Sicherung *)
+(* 9. Uebergabe an User.Output (HMI) und RETAIN-Sicherung *)
 Act_UserOutput;
 
 END_PROGRAM
@@ -81,6 +95,51 @@ ACTION ACT_InitSystem
 		User.Settings.OilConditioning_temperature_tolerance := 2.0;
 	END_IF;
 
+	IF User.Settings.MASS6000_max_deviation_percent <= 0.0 THEN
+		User.Settings.MASS6000_max_deviation_percent := 5.0;
+	END_IF;
+	IF User.Settings.MASS6000_min_flow_for_check <= 0.0 THEN
+		User.Settings.MASS6000_min_flow_for_check := 0.5;
+	END_IF;
+	IF User.Settings.Thermostat_fan_on_offset <= 0.0 THEN
+		User.Settings.Thermostat_fan_on_offset  := 3.0;
+		User.Settings.Thermostat_fan_off_offset := 1.0;
+	END_IF;
+
+	(* Geraete-Konfigurationen mit Standard-Defaults vorbesetzen *)
+	IF OilConditioning.Config.max_oil_pressure = 0.0 THEN
+		OilConditioning.Config.name := 'Oelkonditionierung';
+		OilConditioning.Config.pressure_tolerance := 0.5;
+		OilConditioning.Config.temperature_tolerance := 2.0;
+		OilConditioning.Config.max_oil_pressure := 10.0;
+		OilConditioning.Config.max_oil_temperature := 90.0;
+		OilConditioning.Config.PID[1] := 1.0;
+		OilConditioning.Config.PID[2] := 0.1;
+		OilConditioning.Config.PID[3] := 0.0;
+	END_IF;
+
+	IF FuelSupply.Config.max_pressure = 0.0 THEN
+		FuelSupply.Config.name := 'Kraftstoffversorgung';
+		FuelSupply.Config.pressure_tolerance := 0.5;
+		FuelSupply.Config.max_pressure := 10.0;
+		FuelSupply.Config.PID[1] := 1.0;
+		FuelSupply.Config.PID[2] := 0.1;
+		FuelSupply.Config.PID[3] := 0.0;
+	END_IF;
+
+	IF Thermostat.Config.SV_tolerance = 0.0 THEN
+		Thermostat.Config.name := 'Thermostat';
+		Thermostat.Config.SV_tolerance := 0.5;
+		Thermostat.Config.max_value := 90;
+		Thermostat.Config.min_value := 20;
+	END_IF;
+
+	IF FuelTank.Config.max_limit_value = 0.0 THEN
+		FuelTank.Config.name := 'Kraftstofftank';
+		FuelTank.Config.min_limit_value := 0.0;
+		FuelTank.Config.max_limit_value := 100.0;
+	END_IF;
+
 	(* Handbedienungs-Sollwerte mit sinnvollen Startwerten vorbesetzen *)
 	IF User.Input.Manual_OilPressure = 0.0 THEN
 		User.Input.Manual_OilPressure := User.Settings.normalOperation_oil_pressure;
@@ -96,6 +155,27 @@ ACTION ACT_InitSystem
 	END_IF;
 END_ACTION
 
+ACTION ACT_SyncSettings
+	(* Aenderungen in User.Settings zyklisch an die Geraete-Configs uebernehmen *)
+	IF User.Settings.OilConditioning_pressure_tolerance > 0.0 THEN
+		OilConditioning.Config.pressure_tolerance := User.Settings.OilConditioning_pressure_tolerance;
+	END_IF;
+	IF User.Settings.OilConditioning_temperature_tolerance > 0.0 THEN
+		OilConditioning.Config.temperature_tolerance := User.Settings.OilConditioning_temperature_tolerance;
+	END_IF;
+	IF User.Settings.SupplyFuelPump_pressure_tolerance > 0.0 THEN
+		FuelSupply.Config.pressure_tolerance := User.Settings.SupplyFuelPump_pressure_tolerance;
+	END_IF;
+	IF User.Settings.SupplyFuelPump_temperature_tolerance > 0.0 THEN
+		Thermostat.Config.SV_tolerance := User.Settings.SupplyFuelPump_temperature_tolerance;
+	END_IF;
+	Thermostat.Config.fan_on_offset  := User.Settings.Thermostat_fan_on_offset;
+	Thermostat.Config.fan_off_offset := User.Settings.Thermostat_fan_off_offset;
+	IF (User.Settings.SupplyFuelPumpPIDsettings[1] <> 0.0) OR (User.Settings.SupplyFuelPumpPIDsettings[2] <> 0.0) THEN
+		FuelSupply.Config.PID := User.Settings.SupplyFuelPumpPIDsettings;
+	END_IF;
+END_ACTION
+
 ACTION ACT_EmgStop_bySoftware
 	StopTrigger(IN := User.Input.EmgStop_Req_byUser, PT := TriggerTime);
 	req_EmgStop_bySoftware := StopTrigger.Q;
@@ -107,24 +187,32 @@ ACTION ACT_EmgStop_bySoftware
 END_ACTION
 
 ACTION ACT_READ_SafetyStatus
-	(* 1. Safety-Kanalzuordnung (Sicherheitsmodul SAI205 / Not-Aus-Taster) *)
-	ALARM_ARRAY[1]  := system.ALARM_SAI_DiagnosticError;
-	ALARM_ARRAY[2]  := system.ALARM_NotAusTaster_1_STFS1;
-	ALARM_ARRAY[3]  := system.ALARM_NotAusTaster_2_BPSF1;
-	ALARM_ARRAY[4]  := system.ALARM_NotAusTaster_1_STFS1_Discrepancy;
-	ALARM_ARRAY[5]  := system.ALARM_NotAusTaster_2_BPSF1_Discrepancy;
-	ALARM_ARRAY[6]  := system.ALARM_EmgStop_bySoftware_activated;
-	ALARM_ARRAY[7]  := system.ALARM_SafetyDoor_Open;
-	ALARM_ARRAY[8]  := system.ALARM_QA1_Discrepancy;
-	ALARM_ARRAY[9]  := system.ALARM_QA2_Discrepancy;
-	ALARM_ARRAY[10] := system.ALARM_Drive_Fault;
+	(* 1. Safety-PLC Status ueberwachen (NOT SLC_SAFE = Alarm) *)
+	system.ALARM_SLC_NotSafe := NOT SLC_SAFE;
 
-	(* Reserve 11..20 *)
-	FOR i := 11 TO 20 DO
+	(* 2. Alle Safety-Alarme 1:1 aus system in ALARM_ARRAY abbilden *)
+	ALARM_ARRAY[1]  := system.ALARM_NotAusTaster_1_STFS1;
+	ALARM_ARRAY[2]  := system.ALARM_EmgStop_bySoftware_activated;
+	ALARM_ARRAY[3]  := system.ALARM_SLC_NotSafe;
+	ALARM_ARRAY[4]  := system.ALARM_HC_TESTING;
+	ALARM_ARRAY[5]  := system.ALARM_HC_SUPPLY;
+	ALARM_ARRAY[6]  := system.ALARM_DOOR_TESTING;
+	ALARM_ARRAY[7]  := system.ALARM_DOOR_DRIVE;
+	ALARM_ARRAY[8]  := system.ALARM_DOOR_KW;
+	ALARM_ARRAY[9]  := system.ALARM_EXHAUST_TESTING;
+	ALARM_ARRAY[10] := system.ALARM_EXHAUST_SUPPLY;
+	ALARM_ARRAY[11] := system.ALARM_LEAKAGE_TESTING;
+	ALARM_ARRAY[12] := system.ALARM_LEAKAGE_SUPPLY;
+	ALARM_ARRAY[13] := system.ALARM_QA1_Discrepancy;
+	ALARM_ARRAY[14] := system.ALARM_QA2_Discrepancy;
+	ALARM_ARRAY[15] := system.ALARM_NotAusTaster_1_STFS1_Discrepancy;
+
+	(* Reserve 16..20 *)
+	FOR i := 16 TO 20 DO
 		ALARM_ARRAY[i] := FALSE;
 	END_FOR;
 
-	(* Sammel-Alarm bilden *)
+	(* Zentrales Sammel-Alarm-Flag bilden *)
 	system.alarm := FALSE;
 	FOR i := 1 TO 20 DO
 		IF ALARM_ARRAY[i] THEN
@@ -135,37 +223,32 @@ ACTION ACT_READ_SafetyStatus
 END_ACTION
 
 ACTION ACT_CheckErrors
-	(* 1. Safety Alarme *)
-	ERROR_ARRAY[1]  := system.ALARM_SAI_DiagnosticError;
-	ERROR_ARRAY[2]  := system.ALARM_NotAusTaster_1_STFS1;
-	ERROR_ARRAY[3]  := system.ALARM_NotAusTaster_2_BPSF1;
-	ERROR_ARRAY[4]  := system.ALARM_NotAusTaster_1_STFS1_Discrepancy;
-	ERROR_ARRAY[5]  := system.ALARM_NotAusTaster_2_BPSF1_Discrepancy;
-	ERROR_ARRAY[6]  := system.ALARM_EmgStop_bySoftware_activated;
-	ERROR_ARRAY[7]  := system.ALARM_SafetyDoor_Open;
-	ERROR_ARRAY[8]  := system.ALARM_QA1_Discrepancy;
-	ERROR_ARRAY[9]  := system.ALARM_QA2_Discrepancy;
+	(* 1. Alle Prozess-, Geraete- & Sensorfehler zentral in system einsammeln *)
+	system.ERROR_Drive_Fault                  := Drive_IF.Status.bDriveError;
+	system.ERROR_CAN_Broker_Error             := CAN_IF.bBrokerError;
+	system.ERROR_ECU_ERROR                    := (%ID3.1 > 10000);
+	system.ERROR_FuelTank_Empty               := fbFuelTank.TankEmptyAlarm;
+	system.ERROR_Fuel_Overpressure            := FuelSupply.overpressure_error;
+	system.ERROR_Oil_Overpressure             := OilConditioning.overpressure_error;
+	system.ERROR_Oil_Overtemperature          := OilConditioning.overtemperature_error;
+	system.ERROR_Sensor_OilPressure_WireBreak := Sensor_OilPressure.wire_break;
+	system.ERROR_Sensor_FuelTank_WireBreak    := Sensor_FuelTankLevel.wire_break;
+	system.ERROR_AutomaticOperation           := (AutomaticOperation.State = OP_ERROR_SHUTDOWN) OR (AutomaticOperation.State = OP_ERROR);
 
-	(* 2. Antrieb SEW MOVIAXIS (aus 1-ms-Task) *)
-	ERROR_ARRAY[10] := Drive_IF.Status.bDriveError;
+	(* 2. Alle Errors 1:1 aus system in ERROR_ARRAY abbilden *)
+	ERROR_ARRAY[1]  := system.ERROR_Drive_Fault;
+	ERROR_ARRAY[2]  := system.ERROR_CAN_Broker_Error;
+	ERROR_ARRAY[3]  := system.ERROR_ECU_ERROR;
+	ERROR_ARRAY[4]  := system.ERROR_FuelTank_Empty;
+	ERROR_ARRAY[5]  := system.ERROR_Fuel_Overpressure;
+	ERROR_ARRAY[6]  := system.ERROR_Oil_Overpressure;
+	ERROR_ARRAY[7]  := system.ERROR_Oil_Overtemperature;
+	ERROR_ARRAY[8]  := system.ERROR_Sensor_OilPressure_WireBreak;
+	ERROR_ARRAY[9]  := system.ERROR_Sensor_FuelTank_WireBreak;
+	ERROR_ARRAY[10] := system.ERROR_AutomaticOperation;
 
-	(* 3. CAN-Kommunikation / Broker (aus 10-ms-Task) *)
-	ERROR_ARRAY[11] := CAN_IF.bBrokerError;
-
-	(* 4. Prozessueberwachung Kraftstoff *)
-	ERROR_ARRAY[12] := HW_DI_FuelTank_Empty;
-	ERROR_ARRAY[13] := (FuelSupply.AV > 10.0); (* Ueberdruck Kraftstoff *)
-
-	(* 5. Prozessueberwachung Oelkonditionierung *)
-	ERROR_ARRAY[14] := (OilConditioning.actualOil_pressure > 10.0);   (* Ueberdruck Oel *)
-	ERROR_ARRAY[15] := (OilConditioning.actualOil_temperature > 95.0); (* Uebertemperatur Oel *)
-
-	(* 6. Thermostat & Coriolis Durchflussmesser *)
-	ERROR_ARRAY[16] := Thermostat.device_alarm OR Thermostat.watchdog_error;
-	ERROR_ARRAY[17] := fbMASS6000.bEnable AND NOT fbMASS6000.bAllValid;
-
-	(* Reserve 18..50 *)
-	FOR i := 18 TO 50 DO
+	(* Reserve 11..50 *)
+	FOR i := 11 TO 50 DO
 		ERROR_ARRAY[i] := FALSE;
 	END_FOR;
 
@@ -180,26 +263,39 @@ ACTION ACT_CheckErrors
 END_ACTION
 
 ACTION ACT_CheckWarnings
-	(* 1. Automatik-Manager Warnzustand *)
-	WARNING_ARRAY[1] := (AutomaticOperation.State = OP_ERROR_SHUTDOWN) OR (AutomaticOperation.State = OP_ERROR);
+	(* 1. Alle Warnungen zentral in system einsammeln *)
+	system.WARNING_Drive_NotReady           := NOT Drive_IF.Status.bDriveReady;
+	system.WARNING_Fuel_PressureDeviation   := NOT FuelSupply.SVreached;
+	system.WARNING_Oil_PressureDeviation    := NOT OilConditioning.pressure_SVreached;
+	system.WARNING_Oil_TemperatureDeviation := NOT OilConditioning.temperature_SVreached;
+	system.WARNING_Thermostat_Deviation     := NOT Thermostat.SVreached;
+	system.WARNING_MASS6000_Invalid         := (fbMASS6001.bEnable AND NOT fbMASS6001.bMassflowValid)
+	                                           OR (fbMASS6002.bEnable AND NOT fbMASS6002.bMassflowValid);
 
-	(* 2. Bosch MS7 ECU Status *)
-	WARNING_ARRAY[2] := NOT HW_DI_ECU_RUNNING;
+	(* Prozentuale Abweichung zwischen MASS6001 und MASS6002 pruefen *)
+	rMassflowMax := MAX(ABS(fbMASS6001.rMassflow_kgh), ABS(fbMASS6002.rMassflow_kgh));
+	IF fbMASS6001.bMassflowValid AND fbMASS6002.bMassflowValid
+	   AND (rMassflowMax >= User.Settings.MASS6000_min_flow_for_check) THEN
+		rMassflowDiffPct := (ABS(fbMASS6001.rMassflow_kgh - fbMASS6002.rMassflow_kgh) / rMassflowMax) * 100.0;
+		system.WARNING_MASS6000_Deviation := (rMassflowDiffPct > User.Settings.MASS6000_max_deviation_percent);
+	ELSE
+		rMassflowDiffPct := 0.0;
+		system.WARNING_MASS6000_Deviation := FALSE;
+	END_IF;
 
-	(* 3. Antriebsbereitschaft (1 ms Task) *)
-	WARNING_ARRAY[3] := NOT Drive_IF.Status.bDriveReady;
+	system.WARNING_FuelTank_Low  := fbFuelTank.TankLowWarning;
+	system.WARNING_FuelTank_Full := fbFuelTank.TankFullWarning;
 
-	(* 4. Konditionierung Toleranzabweichungen *)
-	WARNING_ARRAY[4] := NOT OilConditioning.temperature_SVreached;
-	WARNING_ARRAY[5] := NOT OilConditioning.pressure_SVreached;
-	WARNING_ARRAY[6] := NOT FuelSupply.SVreached;
-	WARNING_ARRAY[7] := NOT Thermostat.SVreached;
-
-	(* 5. Massendurchflussmessung *)
-	WARNING_ARRAY[8] := fbMASS6000.bEnable AND NOT fbMASS6000.bMassflowValid;
-
-	(* 6. CAN Kommunikation *)
-	WARNING_ARRAY[9] := CAN_IF.bBrokerError;
+	(* 2. Alle Warnungen 1:1 aus system in WARNING_ARRAY abbilden *)
+	WARNING_ARRAY[1] := system.WARNING_Drive_NotReady;
+	WARNING_ARRAY[2] := system.WARNING_Fuel_PressureDeviation;
+	WARNING_ARRAY[3] := system.WARNING_Oil_PressureDeviation;
+	WARNING_ARRAY[4] := system.WARNING_Oil_TemperatureDeviation;
+	WARNING_ARRAY[5] := system.WARNING_Thermostat_Deviation;
+	WARNING_ARRAY[6] := system.WARNING_MASS6000_Invalid;
+	WARNING_ARRAY[7] := system.WARNING_MASS6000_Deviation;
+	WARNING_ARRAY[8] := system.WARNING_FuelTank_Low;
+	WARNING_ARRAY[9] := system.WARNING_FuelTank_Full;
 
 	(* Reserve 10..50 *)
 	FOR i := 10 TO 50 DO
@@ -220,12 +316,14 @@ ACTION ACT_StateMachine
 	(* Defaults *)
 	AutomaticOperation.Enable := FALSE;
 	AutomaticOperation.Reset  := FALSE;
+	reset_EmgStop             := FALSE;
 
 	system.state := next_state;
 
 	CASE system.state OF
 		SYS_STANDBY:
-			IF system.alarm OR system.error THEN
+			(* Nur Safety-ALARM erzwingt sofortigen Wechsel in SYS_ERROR; ERROR leuchtet im Standby nur *)
+			IF system.alarm THEN
 				next_state := SYS_ERROR;
 				RETURN;
 			END_IF;
@@ -235,21 +333,26 @@ ACTION ACT_StateMachine
 				system.is_init := TRUE;
 			END_IF;
 
-			(* Alle Aggregate im Standby sicher abschalten *)
-			OilConditioning.enable := FALSE;
-			OilConditioning.start  := FALSE;
-			OilConditioning.stop   := TRUE;
-			FuelSupply.enable      := FALSE;
-			FuelSupply.start       := FALSE;
-			FuelSupply.stop        := TRUE;
-			Thermostat.enable      := FALSE;
-			Thermostat.start       := FALSE;
-			Thermostat.stop        := TRUE;
+			(* Alle Aggregate im Standby sicher abschalten & Basis-/Abschaltwerte setzen *)
+			OilConditioning.enable             := FALSE;
+			OilConditioning.start              := FALSE;
+			OilConditioning.stop               := TRUE;
+			OilConditioning.setOil_pressure    := 0.0;
+			FuelSupply.enable                  := FALSE;
+			FuelSupply.start                   := FALSE;
+			FuelSupply.stop                    := TRUE;
+			FuelSupply.SV                      := 0.0;
+			FuelSupply.SVreq                   := 0.0;
+			Thermostat.enable                  := FALSE;
+			Thermostat.start                   := FALSE;
+			Thermostat.stop                    := TRUE;
 
-			IF User.Input.OperationModeReq THEN
+			(* Automatikstart nur zulassen, wenn kein ERROR ansteht *)
+			IF User.Input.OperationModeReq AND NOT system.error THEN
 				next_state := SYS_AUTO_READY;
 			END_IF;
 
+			(* Manuellbetrieb (Admin) auch bei anstehendem ERROR zulaessig *)
 			IF User.Input.ManualModeReq THEN
 				next_state := SYS_MANUAL;
 			END_IF;
@@ -272,21 +375,19 @@ ACTION ACT_StateMachine
 				reset_EmgStop := TRUE;
 				system.ALARM_EmgStop_bySoftware_activated := FALSE;
 				User.Input.reset_Error_byUser := FALSE;
-				AutomaticOperation.Enable := TRUE;
-				next_state := SYS_STANDBY;
+				IF NOT system.alarm THEN
+					next_state := SYS_STANDBY;
+				END_IF;
 			END_IF;
 
 		SYS_AUTO_BUSY, SYS_AUTO_READY:
+			(* Im Automatikbetrieb stoppen sowohl ALARM als auch ERROR die Anlage *)
 			IF system.alarm OR system.error THEN
 				next_state := SYS_ERROR;
 				RETURN;
 			END_IF;
 
-			IF HW_DI_ECU_RUNNING THEN
-				AutomaticOperation.Enable := TRUE;
-			ELSE
-				AutomaticOperation.Enable := FALSE;
-			END_IF;
+			AutomaticOperation.Enable := TRUE;
 
 			IF User.Input.reset_Error_byUser THEN
 				AutomaticOperation.Reset := TRUE;
@@ -297,7 +398,8 @@ ACTION ACT_StateMachine
 			END_IF;
 
 		SYS_MANUAL:
-			IF system.alarm OR system.error THEN
+			(* Im Manuellbetrieb (Admin) stoppt nur ein Safety-ALARM; ERROR leuchtet nur *)
+			IF system.alarm THEN
 				next_state := SYS_ERROR;
 				RETURN;
 			END_IF;
@@ -308,36 +410,22 @@ ACTION ACT_StateMachine
 			END_IF;
 
 			(* --- Handbetrieb: Oelkonditionierung --- *)
-			OilConditioning.enable := TRUE;
-			OilConditioning.start  := User.Input.Manual_OilStart;
-			OilConditioning.stop   := NOT User.Input.Manual_OilStart;
+			OilConditioning.enable             := TRUE;
+			OilConditioning.start              := User.Input.Manual_OilStart;
+			OilConditioning.stop               := NOT User.Input.Manual_OilStart;
 			OilConditioning.setOil_pressure    := User.Input.Manual_OilPressure;
 			OilConditioning.setOil_temperature := User.Input.Manual_OilTemp;
 
 			(* --- Handbetrieb: Kraftstoffversorgung --- *)
 			FuelSupply.enable := TRUE;
-			IF User.Input.Manual_FuelStart THEN
-				IF NOT FuelSupply.running THEN
-					FuelSupply.start := TRUE;
-					FuelSupply.stop  := FALSE;
-				END_IF;
-			ELSE
-				IF FuelSupply.running THEN
-					FuelSupply.stop  := TRUE;
-					FuelSupply.start := FALSE;
-				END_IF;
-			END_IF;
-			FuelSupply.SVreq := User.Input.Manual_FuelPressure;
+			FuelSupply.start  := User.Input.Manual_FuelStart;
+			FuelSupply.stop   := NOT User.Input.Manual_FuelStart;
+			FuelSupply.SVreq  := User.Input.Manual_FuelPressure;
 
 			(* --- Handbetrieb: Thermostat --- *)
-			Thermostat.enable := TRUE;
-			IF User.Input.Manual_ThermostatStart THEN
-				Thermostat.start := TRUE;
-				Thermostat.stop  := FALSE;
-			ELSE
-				Thermostat.start := FALSE;
-				Thermostat.stop  := TRUE;
-			END_IF;
+			Thermostat.enable          := TRUE;
+			Thermostat.start           := User.Input.Manual_ThermostatStart;
+			Thermostat.stop            := NOT User.Input.Manual_ThermostatStart;
 			Thermostat.target_setpoint := User.Input.Manual_ThermostatTemp;
 	ELSE
 		next_state := SYS_ERROR;
@@ -351,7 +439,7 @@ ACTION ACT_StateMachine
 		IO_Thermostat      := Thermostat,
 		IO_OilConditioning := OilConditioning,
 		IO_FuelSupply      := FuelSupply,
-		IO_GlobalOP_List   := OP_List
+		IO_GlobalOP_List   := OP_List,	
 	);
 
 	(* Rueckfuehrung aus Automatik-Zustand *)
@@ -372,32 +460,80 @@ ACTION ACT_StateMachine
 	last_state := system.state;
 END_ACTION
 
+ACTION ACT_Devices_Sensors
+	(* 1. Oeldruck-Sensor (GIO212 Klemme 3 Kanal 4) *)
+	fb_OilPressure(
+		Device      := Sensor_OilPressure,
+		RawInput    := %ID3.4,
+		DefaultName := 'Oeldruck',
+		DefaultUnit := 'bar',
+		ScaledMin   := 0.0,
+		ScaledMax   := 10.0,
+		RawMin      := 0.0,
+		RawMax      := 65535.0,
+		AlarmHigh   := 9.5,
+		AlarmLow    := 0.0
+	);
+
+	(* 2. Waage / Fuellstand Kraftstofftank (GIO212 Klemme 3 Kanal 9) *)
+	fb_FuelTankLevel(
+		Device      := Sensor_FuelTankLevel,
+		RawInput    := %ID3.9,
+		DefaultName := 'Tankfuellstand',
+		DefaultUnit := '%',
+		ScaledMin   := 0.0,
+		ScaledMax   := 100.0,
+		RawMin      := 0.0,
+		RawMax      := 65535.0,
+		AlarmHigh   := 80.0,
+		AlarmLow    := 20.0
+	);
+	
+	(* 3. Coriolis Massendurchflussmesser (Siemens SITRANS FC MASS 6000) *)
+	fbMASS6001(
+		bEnable := TRUE,
+		Data    := PN_1_3_Input_byte
+	);
+
+	fbMASS6002(
+		bEnable := TRUE,
+		Data    := PN_1_5_Input_byte
+	);
+END_ACTION
+
 ACTION ACT_Devices_Conditioning
-	(* 1. Thermostat (Huber RS232) *)
+	(* 1. Thermostat (Huber) + externer Kuehlluefter (%QX4.5) *)
 	fbThermostat(
-		fbIO_Thermostat := Thermostat,
-		SupplyFuelPump_temperature_tolerance := User.Settings.SupplyFuelPump_temperature_tolerance
+		fbIO_Thermostat   := Thermostat,
+		ActualTemperature := fbMASS6001.rTemperature_degC,
+		HW_AO_Setpoint    => %QD3.10,
+		HW_DO_EnableFan   => %QX4.5
 	);
 
 	(* 2. Oelkonditionierung *)
 	fbOilConditioning(
-		fbIO_OilConditioning                 := OilConditioning,
-		OilConditioning_pressure_tolerance    := User.Settings.OilConditioning_pressure_tolerance,
-		OilConditioning_temperature_tolerance := User.Settings.OilConditioning_temperature_tolerance
+		fbIO_OilConditioning        := OilConditioning,
+		CAN_AI_OilTemperature       := rToil,
+		ActualOilPressure           := Sensor_OilPressure.value,
+		HW_AO_OilPressure           => %QD3.2,
+		HW_DO_EnableOilFan          => %QX4.2,
+		HW_DO_EnableOilConditioning => %QX4.4
 	);
 
-	(* 3. Kraftstoffversorgung (Niederdruckpumpe) *)
+	(* 3. Kraftstofftank (skaliertes Gewicht aus Waagen-Sensor) *)
+	fbFuelTank(
+		fbIO_FuelTank := FuelTank,
+		Enable        := TRUE,
+		Level        := Sensor_FuelTankLevel.value
+	);
+
+	(* 4. Kraftstoffversorgung (Niederdruckpumpe) *)
 	fbFuelSupply(
-		fbIO_FuelSupply                   := FuelSupply,
-		HW_DI_FuelTank_Empty              := HW_DI_FuelTank_Empty,
-		SupplyFuelPumpPIDsettings         := User.Settings.SupplyFuelPumpPIDsettings,
-		SupplyFuelPump_pressure_tolerance := User.Settings.SupplyFuelPump_pressure_tolerance
-	);
-
-	(* 4. Coriolis Massendurchflussmesser (Siemens SITRANS FC MASS 6000) *)
-	fbMASS6000(
-		bEnable := TRUE,
-		Data    := mass6000_raw_data
+		fbIO_FuelSupply             := FuelSupply,
+		FuelPressure_AV             := rPfuel,
+		HW_DI_FuelTank_Empty        := FuelTank.tank_empty_alarm,
+		HW_AO_FuelPumpSupplyVoltage => %QD3.3,
+		HW_DO_EnableAdjPowerSupply => %QX4.3
 	);
 END_ACTION
 
@@ -438,18 +574,18 @@ ACTION ACT_TaskInterface_Sync
 	CAN_IF.Tx.bOil_temperature_OK         := OilConditioning.temperature_SVreached;
 
 	CAN_IF.Tx.rFuel_supply_pressure       := FuelSupply.AV;
-	CAN_IF.Tx.rFuel_temperature           := fbMASS6000.rTemperature_degC;
+	CAN_IF.Tx.rFuel_temperature           := fbMASS6001.rTemperature_degC;
 	CAN_IF.Tx.bFuel_supply_press_OK       := FuelSupply.SVreached;
 	CAN_IF.Tx.bFuel_temperature_OK        := Thermostat.SVreached;
 
-	CAN_IF.Tx.rFuel_Mass_Flow_1           := fbMASS6000.rMassflow_kgh;
-	CAN_IF.Tx.bValid_Fuel_Mass_Flow       := fbMASS6000.bMassflowValid;
+	CAN_IF.Tx.rFuel_Mass_Flow_1           := fbMASS6001.rMassflow_kgh;
+	CAN_IF.Tx.bValid_Fuel_Mass_Flow       := fbMASS6001.bMassflowValid;
 
 	(* Stoerungsmaske bilden fuer CAN ID 16#800 *)
 	CAN_IF.Tx.wERROR_Bits.0               := system.error;
 	CAN_IF.Tx.wERROR_Bits.1               := system.alarm;
 	CAN_IF.Tx.wERROR_Bits.2               := Drive_IF.Status.bDriveError;
-	CAN_IF.Tx.wERROR_Bits.3               := HW_DI_FuelTank_Empty;
+	CAN_IF.Tx.wERROR_Bits.3               := FuelTank.tank_empty_alarm;
 END_ACTION
 
 ACTION Act_UserOutput
@@ -458,6 +594,27 @@ ACTION Act_UserOutput
 
 	(* Systemzustand an User.Output spiegeln *)
 	User.Output.SystemState := system;
+
+	(* Automatik-Ausgaenge an User.Output spiegeln *)
+	User.Output.op_state := AutomaticOperation.State;
+	User.Output.op_busy  := AutomaticOperation.Busy;
+	User.Output.op_done  := AutomaticOperation.Done;
+	User.Output.op_error := AutomaticOperation.Error;
+
+	IF AutomaticOperation.Error AND (AutomaticOperation.ErrMsg <> '') THEN
+		User.Output.operation_status_msg := AutomaticOperation.ErrMsg;
+	END_IF;
+
+	(* Geraetestrukturen & Messwerte an User.Output spiegeln (Read-Only Snapshot) *)
+	User.Output.OilConditioning := OilConditioning;
+	User.Output.FuelSupply      := FuelSupply;
+	User.Output.Thermostat      := Thermostat;
+	User.Output.FuelTank        := FuelTank;
+	User.Output.DriveStatus     := Drive_IF.Status;
+
+	User.Output.MASS6001           := fbMASS6001.stOutput;
+	User.Output.MASS6002           := fbMASS6002.stOutput;
+	User.Output.rMASS6000_Diff_pct := rMassflowDiffPct;
 END_ACTION
 
 END_ACTIONS

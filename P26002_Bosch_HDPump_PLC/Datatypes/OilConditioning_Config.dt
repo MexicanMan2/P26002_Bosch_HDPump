@@ -1,0 +1,12 @@
+TYPE OilConditioning_Config :
+	STRUCT
+		name                  : STRING(30) := 'Oelkonditionierung';
+		pressure_tolerance    : REAL := 0.5; (* bar *)
+		temperature_tolerance : REAL := 2.0; (* °C *)
+		max_oil_pressure      : REAL := 10.0; (* bar *)
+		min_oil_pressure	  : REAL := 1.0; (* bar *)
+		max_oil_temperature   : REAL := 90.0; (* °C *)
+		min_oil_temperature   : REAL := 30.0; (* °C *)
+		PID                : ARRAY [1..3] OF REAL;
+	END_STRUCT
+END_TYPE

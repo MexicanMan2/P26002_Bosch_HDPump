@@ -1,10 +1,10 @@
 TYPE Sensor :
 	STRUCT
-		name	: STRING;
-		sensor	: STRING;
-		SN		: STRING;
-		value	: REAL;
-		unit	: STRING;
-		status_msg : STRING;		
+		value      : REAL := 0.0;
+		alarm_high : BOOL := FALSE;
+		alarm_low  : BOOL := FALSE;
+		wire_break : BOOL := FALSE;
+		status_msg : STRING;
+		config     : Sensor_config;
 	END_STRUCT
 END_TYPE

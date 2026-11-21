@@ -1,0 +1,8 @@
+TYPE Sensor_config :
+	STRUCT
+		sensor	: STRING;
+		name	: STRING;
+		unit	: STRING;
+		SN		: STRING;
+	END_STRUCT
+END_TYPE

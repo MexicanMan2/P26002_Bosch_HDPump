@@ -7,30 +7,44 @@ TYPE System :
 		error       : BOOL;
 		alarm       : BOOL;
 
-		(* Meldetexte für HMI / Frontend (Bosch HDP Prüfstand) *)
-		ALARM_SAI_DiagnosticError             : BOOL := FALSE; (* Sicherheitsmodul SAI205 Diagnosefehler *)
-		ALARM_NotAusTaster_1_STFS1             : BOOL := FALSE; (* Not-Aus Prüfstand *)
-		ALARM_NotAusTaster_2_BPSF1             : BOOL := FALSE; (* Not-Aus Bedienpult *)
-		ALARM_NotAusTaster_1_STFS1_Discrepancy : BOOL := FALSE; (* Diskrepanzfehler Not-Aus 1 *)
-		ALARM_NotAusTaster_2_BPSF1_Discrepancy : BOOL := FALSE; (* Diskrepanzfehler Not-Aus 2 *)
-		ALARM_EmgStop_bySoftware_activated     : BOOL := FALSE; (* Software-Not-Aus aktiv *)
-		ALARM_SafetyDoor_Open                  : BOOL := FALSE; (* Schutztür / Haube geöffnet *)
-		ALARM_QA1_Discrepancy                  : BOOL := FALSE; (* Schützrückmeldung QA1 *)
-		ALARM_QA2_Discrepancy                  : BOOL := FALSE; (* Schützrückmeldung QA2 *)
-		ALARM_Drive_Fault                      : BOOL := FALSE; (* SEW MOVIAXIS Umrichterstörung *)
-		ALARM_CAN_Broker_Error                 : BOOL := FALSE; (* CUL CAN Treiber / Broker Fehler *)
-		ALARM_FuelTank_Empty                   : BOOL := FALSE; (* Kraftstoffvorrat leer *)
-		ALARM_Fuel_Overpressure                : BOOL := FALSE; (* Kraftstoff-Vordruck > Sicherheitsgrenze *)
-		ALARM_Oil_Overpressure                 : BOOL := FALSE; (* Öldruck > Sicherheitsgrenze *)
-		ALARM_Oil_Overtemperature              : BOOL := FALSE; (* Öltemperatur > Sicherheitsgrenze *)
+		(* Safety-Alarme (sofortige Sicherheitsabschaltung in jedem Zustand) *)
+		ALARM_NotAusTaster_1_STFS1               : BOOL := FALSE;
+		ALARM_EmgStop_bySoftware_activated       : BOOL := FALSE;
+		ALARM_SLC_NotSafe                        : BOOL := FALSE; (* Safety PLC (SLC) nicht im Zustand SAFE *)
+		ALARM_HC_TESTING                         : BOOL := FALSE;
+		ALARM_HC_SUPPLY                          : BOOL := FALSE;
+		ALARM_DOOR_TESTING                       : BOOL := FALSE;
+		ALARM_DOOR_DRIVE                         : BOOL := FALSE;
+		ALARM_DOOR_KW                            : BOOL := FALSE;
+		ALARM_EXHAUST_TESTING                    : BOOL := FALSE;
+		ALARM_EXHAUST_SUPPLY                     : BOOL := FALSE;
+		ALARM_LEAKAGE_TESTING                    : BOOL := FALSE;
+		ALARM_LEAKAGE_SUPPLY                     : BOOL := FALSE;
+		ALARM_QA1_Discrepancy                    : BOOL := FALSE;
+		ALARM_QA2_Discrepancy                    : BOOL := FALSE;
+		ALARM_NotAusTaster_1_STFS1_Discrepancy   : BOOL := FALSE;
 
-		(* Warnungen *)
-		WARNING_ECU_NotRunning                 : BOOL := FALSE; (* Bosch MS7 ECU nicht aktiv *)
-		WARNING_Drive_NotReady                 : BOOL := FALSE; (* Antrieb nicht betriebsbereit *)
-		WARNING_Fuel_PressureDeviation         : BOOL := FALSE; (* Kraftstoffdruck außerhalb Toleranz *)
-		WARNING_Oil_PressureDeviation          : BOOL := FALSE; (* Öldruck außerhalb Toleranz *)
-		WARNING_Oil_TemperatureDeviation       : BOOL := FALSE; (* Öltemperatur außerhalb Toleranz *)
-		WARNING_Thermostat_Deviation           : BOOL := FALSE; (* Thermostat-Temperatur außerhalb Toleranz *)
-		WARNING_MASS6000_Invalid               : BOOL := FALSE; (* Coriolis Durchflussmesswert ungültig *)
+		(* Prozess- & Geraetefehler (Anlagenstopp im Automatikbetrieb) *)
+		ERROR_Drive_Fault                        : BOOL := FALSE; (* SEW MOVIAXIS Umrichterstoerung *)
+		ERROR_CAN_Broker_Error                   : BOOL := FALSE; (* CUL CAN Treiber / Broker Fehler *)
+		ERROR_ECU_ERROR                          : BOOL := FALSE; (* Bosch MS7 ECU Stoerung (%ID3.1 > 10000) *)
+		ERROR_FuelTank_Empty                     : BOOL := FALSE; (* Kraftstoffvorrat leer *)
+		ERROR_Fuel_Overpressure                  : BOOL := FALSE; (* Kraftstoff-Vordruck > Sicherheitsgrenze *)
+		ERROR_Oil_Overpressure                   : BOOL := FALSE; (* Oeldruck > Sicherheitsgrenze *)
+		ERROR_Oil_Overtemperature                : BOOL := FALSE; (* Oeltemperatur > Sicherheitsgrenze *)
+		ERROR_Sensor_OilPressure_WireBreak       : BOOL := FALSE; (* Drahtbruch Oeldrucksensor *)
+		ERROR_Sensor_FuelTank_WireBreak          : BOOL := FALSE; (* Drahtbruch Kraftstofftank-Sensor *)
+		ERROR_AutomaticOperation                 : BOOL := FALSE; (* Automatik-Ablauf im Fehlerzustand *)
+
+		(* Warnungen (Hinweise / Toleranzabweichungen, kein Anlagenstopp) *)
+		WARNING_Drive_NotReady                   : BOOL := FALSE; (* Antrieb nicht betriebsbereit *)
+		WARNING_Fuel_PressureDeviation           : BOOL := FALSE; (* Kraftstoffdruck ausserhalb Toleranz *)
+		WARNING_Oil_PressureDeviation            : BOOL := FALSE; (* Oeldruck ausserhalb Toleranz *)
+		WARNING_Oil_TemperatureDeviation         : BOOL := FALSE; (* Oeltemperatur ausserhalb Toleranz *)
+		WARNING_Thermostat_Deviation             : BOOL := FALSE; (* Thermostat-Temperatur ausserhalb Toleranz *)
+		WARNING_MASS6000_Invalid                 : BOOL := FALSE; (* Coriolis Durchflussmesswert ungueltig *)
+		WARNING_MASS6000_Deviation               : BOOL := FALSE; (* Abweichung MASS6001/6002 > Schwellwert *)
+		WARNING_FuelTank_Low                     : BOOL := FALSE; (* Kraftstofftank niedrig (<= 20 %) *)
+		WARNING_FuelTank_Full                    : BOOL := FALSE; (* Kraftstofftank voll (>= Max) *)
 	END_STRUCT
 END_TYPE

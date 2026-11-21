@@ -1,0 +1,10 @@
+TYPE ST_MASS6000_Output :
+	STRUCT
+		rMassflow_kgh     : REAL := 0.0;   (* Massendurchfluss [kg/h] *)
+		rVolumeflow_lh    : REAL := 0.0;   (* Volumendurchfluss [l/h] *)
+		rDensity_kgl      : REAL := 0.0;   (* Dichte [kg/l] *)
+		rTemperature_degC : REAL := 0.0;   (* Temperatur [°C] *)
+		bMassflowValid    : BOOL := FALSE; (* Massflow-Qualitaet OK *)
+		bAllValid         : BOOL := FALSE; (* Alle 4 Messwerte gueltig *)
+	END_STRUCT
+END_TYPE

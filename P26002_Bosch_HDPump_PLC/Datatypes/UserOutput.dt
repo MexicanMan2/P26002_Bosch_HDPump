@@ -11,9 +11,24 @@ TYPE UserOutput :
 		Ampel_blau_blink : BOOL:= FALSE;
 		
 		operation_status_msg : STRING(255) := ''; (* Status Message for User *)
-		
+
+		op_state : state_op_manager; (* Aktueller Zustand von FB_AutomaticOperation *)
+		op_busy  : BOOL := FALSE;    (* Automatik laeuft *)
+		op_done  : BOOL := FALSE;    (* Automatik-Sequenz abgeschlossen *)
+		op_error : BOOL := FALSE;    (* Automatik im Fehlerzustand *)
+
 		nActualLaps: UDINT;
 		tActualTime: TIME;
+
+		(* Gespiegelte Geraete- & Messwertstrukturen (Read-Only fuer HMI/OPC UA) *)
+		OilConditioning    : OilConditioning;
+		FuelSupply         : FuelSupply;
+		Thermostat         : Thermostat;
+		FuelTank           : FuelTank;
+		DriveStatus        : ST_Drive_Status;
+		MASS6001           : ST_MASS6000_Output;
+		MASS6002           : ST_MASS6000_Output;
+		rMASS6000_Diff_pct : REAL := 0.0; (* Prozentuale Abweichung MASS6001 vs. MASS6002 [%] *)
 		
 	END_STRUCT
 END_TYPE

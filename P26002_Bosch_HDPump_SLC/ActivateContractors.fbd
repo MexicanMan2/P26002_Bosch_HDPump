@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<xml>
+<content>
+<FBDiagram modelClass="FBDiagram" name="ActivateContractors" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85">
+<author>lukasweiss</author>
+<versionHistory/>
+<releaseDate>1795259922502</releaseDate>
+<functionalDescription/>
+<createDate>1795259922501</createDate>
+<version>V1.0.1 Alpha</version>
+<variables name="LOCAL">
+<variable delay="0" initialValue="0" modelClass="Variable" name="QA7_Discrepancy" permission="RW" pulsed="false" safetyLevel="SAFE" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+</variables>
+<blocks>
+<block modelPath="GlobalVariables.vc:GlobalVariables/Global Variables/Reset_Emergency_Stop" name="Reset_Emergency_Stop222" path="GlobalVariables.vc:Reset_Emergency_Stop" safetyLevel="NORMAL" type="Variable" version="0.0.1">
+<bounds height="12" width="158" x="800" y="290"/>
+<variable name="I" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/SVI Variables/P26001_H/.system/ALARM_QA1_Discrepancy" name="ERROR_QA1_Discrepancy" path="GlobalVariables.vc:P26001_H/.system/ALARM_QA1_Discrepancy" safetyLevel="NORMAL" type="Variable" version="0.0.1">
+<bounds height="12" width="170" x="780" y="320"/>
+<variable name="I" permission="W" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/Global Variables/Reset_Emergency_Stop" name="Reset_Emergency_Stop22" path="GlobalVariables.vc:Reset_Emergency_Stop" safetyLevel="NORMAL" type="Variable" version="0.0.1">
+<bounds height="12" width="158" x="350" y="290"/>
+<variable name="I" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="HWConfig.hc:HWConfig/SLC/V_QA7" name="SLC_reqQA2" path="HWConfig.hc:SLC/V_QA7" safetyLevel="SAFE" type="Variable" version="0.0.1">
+<bounds height="12" width="101" x="1300" y="190"/>
+<variable name="I" permission="W" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/Global Variables/DiscrepancyTime" name="DiscrepancyTime3" path="GlobalVariables.vc:DiscrepancyTime" safetyLevel="CONSTANT" type="Variable" version="0.0.1">
+<bounds height="12" width="123" x="350" y="250"/>
+<variable name="Q" permission="R" type="TIME"/>
+</block>
+<block modelPath="HWConfig.hc:HWConfig/SLC/V_QA6_INFO" name="SI_QA1_Main_info2" path="HWConfig.hc:SLC/V_QA6_INFO" safetyLevel="SAFE" type="Variable" version="0.0.1">
+<bounds height="12" width="128" x="350" y="220"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/Global Variables/DiscrepancyTime" name="DiscrepancyTime4" path="GlobalVariables.vc:DiscrepancyTime" safetyLevel="CONSTANT" type="Variable" version="0.0.1">
+<bounds height="12" width="123" x="1000" y="110"/>
+<variable name="Q" permission="R" type="TIME"/>
+</block>
+<block modelPath="Element/LOCAL/QA7_Discrepancy" name="QA2_Discrepancy" path="QA7_Discrepancy" safetyLevel="SAFE" type="Variable" version="0.0.1">
+<bounds height="12" width="126" x="1250" y="90"/>
+<variable name="I" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/Global Variables/DiscrepancyTime" name="DiscrepancyTime32" path="GlobalVariables.vc:DiscrepancyTime" safetyLevel="CONSTANT" type="Variable" version="0.0.1">
+<bounds height="12" width="123" x="800" y="250"/>
+<variable name="Q" permission="R" type="TIME"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/Global Variables/AlwaysTrue" name="AlwaysTrue32" path="GlobalVariables.vc:AlwaysTrue" safetyLevel="CONSTANT" type="Variable" version="0.0.1">
+<bounds height="12" width="93" x="800" y="170"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/Global Variables/SLC_SAFE" name="SLC_SAFE" path="GlobalVariables.vc:SLC_SAFE" safetyLevel="SAFE" type="Variable" version="0.0.1">
+<bounds height="12" width="91" x="350" y="190"/>
+<variable name="I" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/Global Variables/AlwaysTrue" name="AlwaysTrue3" path="GlobalVariables.vc:AlwaysTrue" safetyLevel="CONSTANT" type="Variable" version="0.0.1">
+<bounds height="12" width="93" x="350" y="170"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="HWConfig.hc:HWConfig/SLC/V_QA7_INFO" name="SLC_QA2_info" path="HWConfig.hc:SLC/V_QA7_INFO" safetyLevel="SAFE" type="Variable" version="0.0.1">
+<bounds height="12" width="110" x="800" y="220"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/SVI Variables/P26001_H/.system/ALARM_QA2_Discrepancy" name="ERROR_QA2_Discrepancy" path="GlobalVariables.vc:P26001_H/.system/ALARM_QA2_Discrepancy" safetyLevel="NORMAL" type="Variable" version="0.0.1">
+<bounds height="12" width="170" x="1240" y="320"/>
+<variable name="I" permission="W" type="BOOL"/>
+</block>
+<block modelPath="HWConfig.hc:HWConfig/SLC/V_QA6" name="SLC_reqQA1" path="HWConfig.hc:SLC/V_QA6" safetyLevel="SAFE" type="Variable" version="0.0.1">
+<bounds height="12" width="101" x="820" y="200"/>
+<variable name="I" permission="W" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/Global Variables/REQ_CONTACTORS" name="REQ_CONTACTORS" path="GlobalVariables.vc:REQ_CONTACTORS" safetyLevel="SAFE" type="Variable" version="0.0.1">
+<bounds height="12" width="137" x="10" y="210"/>
+<variable name="I" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="Element/LOCAL/QA7_Discrepancy" name="QA7_Discrepancy" path="QA7_Discrepancy" safetyLevel="SAFE" type="Variable" version="0.0.1">
+<bounds height="12" width="126" x="10" y="190"/>
+<variable name="I" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/Global Variables/SAFE_OPERATION_ENABLED" name="SAFE_OPERATION_ENABLED" path="GlobalVariables.vc:SAFE_OPERATION_ENABLED" safetyLevel="SAFE" type="Variable" version="0.0.1">
+<bounds height="12" width="186" x="1300" y="160"/>
+<variable name="I" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="HWConfig.hc:HWConfig/SLC/ECU_ShutOff_ST_KF8" name="ECU_ShutOff_ST_KF8" path="HWConfig.hc:SLC/ECU_ShutOff_ST_KF8" safetyLevel="SAFE" type="Variable" version="0.0.1">
+<bounds height="12" width="148" x="1580" y="120"/>
+<variable name="I" permission="W" type="BOOL"/>
+</block>
+<block modelPath="HWConfig.hc:HWConfig/SLC/FU_ShutOff_GS_TA1" name="FU_ShutOff_GS_TA1" path="HWConfig.hc:SLC/FU_ShutOff_GS_TA1" safetyLevel="SAFE" type="Variable" version="0.0.1">
+<bounds height="12" width="140" x="1580" y="140"/>
+<variable name="I" permission="W" type="BOOL"/>
+</block>
+<block modelPath="HWConfig.hc:HWConfig/SLC/FU_ENABLE_GS_TA1" name="FU_ENABLE_GS_TA1" path="HWConfig.hc:SLC/FU_ENABLE_GS_TA1" safetyLevel="SAFE" type="Variable" version="0.0.1">
+<bounds height="12" width="144" x="1580" y="160"/>
+<variable name="I" permission="W" type="BOOL"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.basic.NOT" name="NOT" type="NOT" version="0.0.0">
+<bounds height="31" width="64" x="160" y="170"/>
+<variable name="I" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.basic.AND" name="AND" type="AND" version="0.0.0">
+<bounds height="51" width="64" x="250" y="170"/>
+<variable name="A" permission="W" type="BOOL"/>
+<variable name="B" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.safety.SF_EDM" name="SF_EDM2" type="SF_EDM" version="0.0.0">
+<bounds height="151" width="149" x="530" y="150"/>
+<variable name="Activate" permission="W" type="BOOL"/>
+<variable name="S_OutControl" permission="W" type="BOOL"/>
+<variable name="S_EDM1" permission="W" type="BOOL"/>
+<variable name="S_EDM2" permission="W" type="BOOL"/>
+<variable name="MonitoringTime" permission="W" type="TIME"/>
+<variable name="S_StartReset" permission="W" type="BOOL"/>
+<variable name="Reset" permission="W" type="BOOL"/>
+<variable name="Ready" permission="R" type="BOOL"/>
+<variable name="S_EDM_Out" permission="R" type="BOOL"/>
+<variable name="Error" permission="R" type="BOOL"/>
+<variable name="DiagCode" permission="R" type="INT"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.safety.SF_EDM" name="SF_EDM22" type="SF_EDM" version="0.0.0">
+<bounds height="151" width="149" x="1000" y="150"/>
+<variable name="Activate" permission="W" type="BOOL"/>
+<variable name="S_OutControl" permission="W" type="BOOL"/>
+<variable name="S_EDM1" permission="W" type="BOOL"/>
+<variable name="S_EDM2" permission="W" type="BOOL"/>
+<variable name="MonitoringTime" permission="W" type="TIME"/>
+<variable name="S_StartReset" permission="W" type="BOOL"/>
+<variable name="Reset" permission="W" type="BOOL"/>
+<variable name="Ready" permission="R" type="BOOL"/>
+<variable name="S_EDM_Out" permission="R" type="BOOL"/>
+<variable name="Error" permission="R" type="BOOL"/>
+<variable name="DiagCode" permission="R" type="INT"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.basic.RS" name="RS22" type="RS" version="0.0.0">
+<bounds height="51" width="57" x="710" y="300"/>
+<variable name="S" permission="W" type="BOOL"/>
+<variable name="R" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.basic.XOR" name="XOR" type="XOR" version="0.0.0">
+<bounds height="51" width="65" x="930" y="70"/>
+<variable name="A" permission="W" type="BOOL"/>
+<variable name="B" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.basic.NOT" name="NOT10" type="NOT" version="0.0.0">
+<bounds height="31" width="64" x="1060" y="70"/>
+<variable name="I" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.time.TON" name="TON3" type="TON" version="0.0.0">
+<bounds height="51" width="64" x="1160" y="70"/>
+<variable name="IN" permission="W" type="BOOL"/>
+<variable name="PT" permission="W" type="TIME"/>
+<variable name="Q" permission="R" type="BOOL"/>
+<variable name="ET" permission="R" type="TIME"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.basic.RS" name="RS222" type="RS" version="0.0.0">
+<bounds height="51" width="57" x="1170" y="300"/>
+<variable name="S" permission="W" type="BOOL"/>
+<variable name="R" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+</blocks>
+<notes/>
+<connections>
+<connection name="connection">
+<from modelPath="ActivateContractors/Reset_Emergency_Stop222/Q/PinPort" path="Reset_Emergency_Stop222/Q"/>
+<to modelPath="ActivateContractors/SF_EDM22/Reset/PinPort" path="SF_EDM22/Reset"/>
+</connection>
+<connection name="connection2">
+<from modelPath="ActivateContractors/Reset_Emergency_Stop222/Q/PinPort" path="Reset_Emergency_Stop222/Q"/>
+<to modelPath="ActivateContractors/RS222/R/PinPort" path="RS222/R"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/Reset_Emergency_Stop22/Q/PinPort" path="Reset_Emergency_Stop22/Q"/>
+<to modelPath="ActivateContractors/SF_EDM2/Reset/PinPort" path="SF_EDM2/Reset"/>
+</connection>
+<connection name="connection2">
+<from modelPath="ActivateContractors/Reset_Emergency_Stop22/Q/PinPort" path="Reset_Emergency_Stop22/Q"/>
+<to modelPath="ActivateContractors/RS22/R/PinPort" path="RS22/R"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/DiscrepancyTime3/Q/PinPort" path="DiscrepancyTime3/Q"/>
+<to modelPath="ActivateContractors/SF_EDM2/MonitoringTime/PinPort" path="SF_EDM2/MonitoringTime"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/SI_QA1_Main_info2/Q/PinPort" path="SI_QA1_Main_info2/Q"/>
+<to modelPath="ActivateContractors/SF_EDM2/S_EDM1/PinPort" path="SF_EDM2/S_EDM1"/>
+</connection>
+<connection name="connection2">
+<from modelPath="ActivateContractors/SI_QA1_Main_info2/Q/PinPort" path="SI_QA1_Main_info2/Q"/>
+<to modelPath="ActivateContractors/SF_EDM2/S_EDM2/PinPort" path="SF_EDM2/S_EDM2"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/DiscrepancyTime4/Q/PinPort" path="DiscrepancyTime4/Q"/>
+<to modelPath="ActivateContractors/TON3/PT/PinPort" path="TON3/PT"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/DiscrepancyTime32/Q/PinPort" path="DiscrepancyTime32/Q"/>
+<to modelPath="ActivateContractors/SF_EDM22/MonitoringTime/PinPort" path="SF_EDM22/MonitoringTime"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/AlwaysTrue32/Q/PinPort" path="AlwaysTrue32/Q"/>
+<to modelPath="ActivateContractors/SF_EDM22/Activate/PinPort" path="SF_EDM22/Activate"/>
+</connection>
+<connection name="connection2">
+<from modelPath="ActivateContractors/AlwaysTrue32/Q/PinPort" path="AlwaysTrue32/Q"/>
+<to modelPath="ActivateContractors/SF_EDM22/S_StartReset/PinPort" path="SF_EDM22/S_StartReset"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/SLC_SAFE/Q/PinPort" path="SLC_SAFE/Q"/>
+<to modelPath="ActivateContractors/SF_EDM2/S_OutControl/PinPort" path="SF_EDM2/S_OutControl"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/AlwaysTrue3/Q/PinPort" path="AlwaysTrue3/Q"/>
+<to modelPath="ActivateContractors/SF_EDM2/Activate/PinPort" path="SF_EDM2/Activate"/>
+</connection>
+<connection name="connection2">
+<from modelPath="ActivateContractors/AlwaysTrue3/Q/PinPort" path="AlwaysTrue3/Q"/>
+<to modelPath="ActivateContractors/SF_EDM2/S_StartReset/PinPort" path="SF_EDM2/S_StartReset"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/SLC_QA2_info/Q/PinPort" path="SLC_QA2_info/Q"/>
+<to modelPath="ActivateContractors/SF_EDM22/S_EDM1/PinPort" path="SF_EDM22/S_EDM1"/>
+</connection>
+<connection name="connection2">
+<from modelPath="ActivateContractors/SLC_QA2_info/Q/PinPort" path="SLC_QA2_info/Q"/>
+<to modelPath="ActivateContractors/SF_EDM22/S_EDM2/PinPort" path="SF_EDM22/S_EDM2"/>
+</connection>
+<connection name="connection3">
+<from modelPath="ActivateContractors/SLC_QA2_info/Q/PinPort" path="SLC_QA2_info/Q"/>
+<to modelPath="ActivateContractors/XOR/A/PinPort" path="XOR/A"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/SF_EDM2/S_EDM_Out/PinPort" path="SF_EDM2/S_EDM_Out"/>
+<to modelPath="ActivateContractors/SLC_reqQA1/I/PinPort" path="SLC_reqQA1/I"/>
+</connection>
+<connection name="connection2">
+<from modelPath="ActivateContractors/SF_EDM2/S_EDM_Out/PinPort" path="SF_EDM2/S_EDM_Out"/>
+<to modelPath="ActivateContractors/SF_EDM22/S_OutControl/PinPort" path="SF_EDM22/S_OutControl"/>
+</connection>
+<connection name="connection3">
+<from modelPath="ActivateContractors/SF_EDM2/S_EDM_Out/PinPort" path="SF_EDM2/S_EDM_Out"/>
+<to modelPath="ActivateContractors/XOR/B/PinPort" path="XOR/B"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/SF_EDM2/Error/PinPort" path="SF_EDM2/Error"/>
+<to modelPath="ActivateContractors/RS22/S/PinPort" path="RS22/S"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/SF_EDM22/S_EDM_Out/PinPort" path="SF_EDM22/S_EDM_Out"/>
+<to modelPath="ActivateContractors/SLC_reqQA2/I/PinPort" path="SLC_reqQA2/I"/>
+</connection>
+<connection name="connection2">
+<from modelPath="ActivateContractors/SF_EDM22/S_EDM_Out/PinPort" path="SF_EDM22/S_EDM_Out"/>
+<to modelPath="ActivateContractors/SAFE_OPERATION_ENABLED/I/PinPort" path="SAFE_OPERATION_ENABLED/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/SF_EDM22/Error/PinPort" path="SF_EDM22/Error"/>
+<to modelPath="ActivateContractors/RS222/S/PinPort" path="RS222/S"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/RS22/Q/PinPort" path="RS22/Q"/>
+<to modelPath="ActivateContractors/ERROR_QA1_Discrepancy/I/PinPort" path="ERROR_QA1_Discrepancy/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/XOR/Q/PinPort" path="XOR/Q"/>
+<to modelPath="ActivateContractors/NOT10/I/PinPort" path="NOT10/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/NOT10/Q/PinPort" path="NOT10/Q"/>
+<to modelPath="ActivateContractors/TON3/IN/PinPort" path="TON3/IN"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/TON3/Q/PinPort" path="TON3/Q"/>
+<to modelPath="ActivateContractors/QA2_Discrepancy/I/PinPort" path="QA2_Discrepancy/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/RS222/Q/PinPort" path="RS222/Q"/>
+<to modelPath="ActivateContractors/ERROR_QA2_Discrepancy/I/PinPort" path="ERROR_QA2_Discrepancy/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/AND/Q/PinPort" path="AND/Q"/>
+<to modelPath="ActivateContractors/SLC_SAFE/I/PinPort" path="SLC_SAFE/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/REQ_CONTACTORS/Q/PinPort" path="REQ_CONTACTORS/Q"/>
+<to modelPath="ActivateContractors/AND/B/PinPort" path="AND/B"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/QA7_Discrepancy/Q/PinPort" path="QA7_Discrepancy/Q"/>
+<to modelPath="ActivateContractors/NOT/I/PinPort" path="NOT/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/NOT/Q/PinPort" path="NOT/Q"/>
+<to modelPath="ActivateContractors/AND/A/PinPort" path="AND/A"/>
+</connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/SAFE_OPERATION_ENABLED/Q/PinPort" path="SAFE_OPERATION_ENABLED/Q"/>
+<to modelPath="ActivateContractors/ECU_ShutOff_ST_KF8/I/PinPort" path="ECU_ShutOff_ST_KF8/I"/>
+</connection>
+<connection name="connection2">
+<from modelPath="ActivateContractors/SAFE_OPERATION_ENABLED/Q/PinPort" path="SAFE_OPERATION_ENABLED/Q"/>
+<to modelPath="ActivateContractors/FU_ShutOff_GS_TA1/I/PinPort" path="FU_ShutOff_GS_TA1/I"/>
+</connection>
+<connection name="connection3">
+<from modelPath="ActivateContractors/SAFE_OPERATION_ENABLED/Q/PinPort" path="SAFE_OPERATION_ENABLED/Q"/>
+<to modelPath="ActivateContractors/FU_ENABLE_GS_TA1/I/PinPort" path="FU_ENABLE_GS_TA1/I"/>
+</connection>
+</connections>
+</FBDiagram>
+</content>
+<checksum memoryRepresentation="UTF-8">996267c043c46e7111b6f0737dee9cff</checksum>
+</xml>

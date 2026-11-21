@@ -1,53 +1,84 @@
 FUNCTION_BLOCK FB_Thermostat
 VAR_INPUT
-SupplyFuelPump_temperature_tolerance : REAL;
+	ActualTemperature : REAL := 0.0; (* Aktuelle Kraftstoff-Isttemperatur [°C] *)
 END_VAR
 
 VAR_OUTPUT
-
+	HW_AO_Setpoint  : DINT;
+	HW_DO_EnableFan : BOOL; (* Externer Kuehlluefter auf %QX4.5, darf nachlaufen *)
 END_VAR
 
 VAR_IN_OUT
-fbIO_Thermostat : Thermostat;
+	fbIO_Thermostat : Thermostat;
 END_VAR
 
 VAR
-
-
-
+	bRunning   : BOOL := FALSE;
+	bFanActive : BOOL := FALSE;
 END_VAR
 
-(* Kommunikation aufbauen *)
+(* 1. Toleranz aus Config uebernehmen *)
+IF fbIO_Thermostat.Config.SV_tolerance > 0.0 THEN
+	fbIO_Thermostat.SV_tolerance := fbIO_Thermostat.Config.SV_tolerance;
+ELSE
+	fbIO_Thermostat.SV_tolerance := 0.5;
+END_IF;
 
-(* Ist-Werte lesen *)
-fbIO_Thermostat.SV_tolerance := SupplyFuelPump_temperature_tolerance;
+(* 1b. Istwert uebernehmen & Toleranzvergleich (immer aktiv, auch im Standby!) *)
+fbIO_Thermostat.temp_internal := ActualTemperature;
+fbIO_Thermostat.SVreached     := (ABS(ActualTemperature - fbIO_Thermostat.target_setpoint) <= fbIO_Thermostat.SV_tolerance);
 
-(* Fehler auswerten *)
+(* 1c. Externer Luefter mit Hysterese (vor Enable-Gate -> Nachlauf im Standby erlaubt) *)
+IF ActualTemperature >= (fbIO_Thermostat.target_setpoint + fbIO_Thermostat.Config.fan_on_offset) THEN
+	bFanActive := TRUE;
+ELSIF ActualTemperature <= (fbIO_Thermostat.target_setpoint + fbIO_Thermostat.Config.fan_off_offset) THEN
+	bFanActive := FALSE;
+END_IF;
 
-(* Neue Soll-Werte schreiben*)
+HW_DO_EnableFan            := bFanActive;
+fbIO_Thermostat.fan_active := bFanActive;
 
-(* enable               : BOOL := FALSE;           (* Freigabe der Ansteuerung *) *)
-(* card_nb              : INT := 0;                (* Steckplatz (Slot) der RS232-Karte am Bachmann Rack *) *)
-(* chan_nb              : INT := 1;                (* Kanalnummer der RS232-Schnittstelle (1 oder 2) *) *)
-(* baud_rate            : DINT := 9600;            (* Baudrate (Huber Standard: 9600) *) *)
-(* state                : state_device := DV_INIT; (* Aktueller Gerätestatus gemäß state_device.dt *) *)
-(* reset                : BOOL := FALSE;           (* Trigger: Fehler quittieren & zurücksetzen *) *)
-(* start                : BOOL := FALSE;           (* Temperierung/Umwälzung starten (Mode 'C') *) *)
-(* stop                 : BOOL := FALSE;           (* Temperierung/Umwälzung stoppen (Mode 'O') *) *)
-(* set_setpoint         : BOOL := FALSE;           (* Trigger: Neuen Sollwert an Thermostat senden *) *)
-(* target_setpoint      : REAL := 20.0;            (* Sollwert-Vorgabe in °C (z.B. 25.5 °C) *) *)
-(* act_setpoint         : REAL := 0.0;             (* Rückgelesener Sollwert vom Thermostat in °C *) *)
-(* temp_internal        : REAL := 0.0;             (* Interner Istwert F1 in °C *) *)
-(* temp_external        : REAL := 0.0;             (* Externer Istwert F2 in °C (-151.00 = nicht vorhanden) *) *)
-(* sensor_ext_connected : BOOL := TRUE;            (* FALSE = Externer Fühler F2 nicht angeschlossen/defekt *) *)
-(* control_active       : BOOL := FALSE;           (* TRUE = Temperierung/Umwälzung aktiv *) *)
-(* SVaccepted           : BOOL := FALSE;           (* TRUE = Sollwert vom Thermostat übernommen *) *)
-(* SVreached            : BOOL := FALSE;           (* TRUE = Sollwert innerhalb Toleranz erreicht *) *)
-(* SV_tolerance         : REAL := 0.5;             (* Toleranzband in °C für SVreached *) *)
-(* device_alarm         : BOOL := FALSE;           (* TRUE = Gerät meldet Alarmstatus ('1') *) *)
-(* watchdog_error       : BOOL := FALSE;           (* TRUE = Watchdog Timeout aufgetreten *) *)
-(* com_status           : STRING := 'disconnected'; *)
-(* com_ready            : BOOL := FALSE; *)
-(*		 *)
-;
+(* 2. ENABLE GATE *)
+IF NOT fbIO_Thermostat.enable THEN
+	bRunning                       := FALSE;
+	HW_AO_Setpoint                 := 0;
+	fbIO_Thermostat.control_active := FALSE;
+	RETURN;
+END_IF;
+
+(* 3. Einheitliches, stopp-dominantes Start/Stopp-Handling *)
+IF fbIO_Thermostat.stop THEN
+	bRunning              := FALSE;
+	fbIO_Thermostat.start := FALSE;
+	fbIO_Thermostat.stop  := FALSE;
+ELSIF fbIO_Thermostat.start THEN
+	bRunning              := TRUE;
+	fbIO_Thermostat.start := FALSE;
+END_IF;
+
+(* 4. Sollwert Temperatur pruefen *)
+fbIO_Thermostat.SVaccepted := INRANGE(
+	Lower := fbIO_Thermostat.Config.min_value,
+	Value := fbIO_Thermostat.target_setpoint,
+	Upper := fbIO_Thermostat.Config.max_value
+);
+
+(* 5. Sollwert-Ausgabe an Klemme %QD3.10 *)
+IF bRunning THEN
+	fbIO_Thermostat.control_active := TRUE;
+	IF fbIO_Thermostat.SVaccepted THEN
+		fbIO_Thermostat.act_setpoint := fbIO_Thermostat.target_setpoint;
+		HW_AO_Setpoint := REAL_TO_DINT(FUN_ScaleRaw_to_Value(
+			RawValue   := fbIO_Thermostat.act_setpoint,
+			ScaledLow  := 0,
+			ScaledHigh := 65535,
+			RawLow     := fbIO_Thermostat.Config.min_value,
+			RawHigh    := fbIO_Thermostat.Config.max_value
+		));
+	END_IF;
+ELSE
+	HW_AO_Setpoint                 := 0;
+	fbIO_Thermostat.control_active := FALSE;
+END_IF;
+
 END_FUNCTION_BLOCK

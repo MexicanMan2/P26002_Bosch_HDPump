@@ -7,6 +7,7 @@
     <children xsi:type="symbolconfig:gvl" name="GlobalVariables">
       <symbolconfig:variable flags="IIIYI" name="User"/>
       <symbolconfig:variable flags="IIINI" name="OP_List"/>
+      <symbolconfig:variable flags="NNNNN" name="aLapData"/>
     </children>
   </symbolconfig:pousAndGvls>
 </symbolconfig:symbol-table>

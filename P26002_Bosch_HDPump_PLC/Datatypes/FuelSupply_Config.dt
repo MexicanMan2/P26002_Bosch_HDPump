@@ -1,0 +1,8 @@
+TYPE FuelSupply_Config :
+	STRUCT
+		name               : STRING(30) := 'Kraftstoffversorgung';
+		pressure_tolerance : REAL := 0.5; (* bar *)
+		PID                : ARRAY [1..3] OF REAL;
+		max_pressure       : REAL := 10.0; (* bar *)
+	END_STRUCT
+END_TYPE

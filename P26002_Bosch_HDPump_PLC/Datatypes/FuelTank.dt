@@ -1,0 +1,13 @@
+TYPE FuelTank :
+	STRUCT
+		state             : INT := 0; (* 0: OK, 1: Fuellstand hoch, 2: Voll, 3: Fuellstand niedrig, 4: Leer *)
+		AV_value          : REAL := 0.0; (* Aktuelles Gewicht *)
+		RV_level          : INT := 0; (* Relativer Fuellstand 0..100 % *)
+		auto_drain_enable : BOOL := FALSE; (* Nicht genutzt (kein Ablassventil vorhanden) *)
+		tank_full_warning : BOOL := FALSE; (* TRUE wenn Behaelter voll *)
+		tank_empty_alarm  : BOOL := FALSE; (* TRUE wenn Behaelter voll *)
+		tank_low_warning  : BOOL := FALSE; (* TRUE wenn Behaelter voll *)
+		status_msg        : STRING(80) := '';
+		Config            : FuelTank_Config; (* Remanente Einstellwerte *)
+	END_STRUCT
+END_TYPE

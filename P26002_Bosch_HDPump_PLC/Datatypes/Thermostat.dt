@@ -15,6 +15,7 @@ TYPE Thermostat :
 		temp_external        : REAL := 0.0;             (* Externer Istwert F2 in °C (-151.00 = nicht vorhanden) *)
 		sensor_ext_connected : BOOL := TRUE;            (* FALSE = Externer Fühler F2 nicht angeschlossen/defekt *)
 		control_active       : BOOL := FALSE;           (* TRUE = Temperierung/Umwälzung aktiv *)
+		fan_active           : BOOL := FALSE;           (* TRUE = Externer Luefter aktiv (%QX4.5) *)
 		SVaccepted           : BOOL := FALSE;           (* TRUE = Sollwert vom Thermostat übernommen *)
 		SVreached            : BOOL := FALSE;           (* TRUE = Sollwert innerhalb Toleranz erreicht *)
 		SV_tolerance         : REAL := 0.5;             (* Toleranzband in °C für SVreached *)
@@ -22,5 +23,6 @@ TYPE Thermostat :
 		watchdog_error       : BOOL := FALSE;           (* TRUE = Watchdog Timeout aufgetreten *)
 		com_status           : STRING := 'disconnected';
 		com_ready            : BOOL := FALSE;
+		Config               : Thermostat_Config;       (* Remanente Einstellwerte *)
 	END_STRUCT
 END_TYPE

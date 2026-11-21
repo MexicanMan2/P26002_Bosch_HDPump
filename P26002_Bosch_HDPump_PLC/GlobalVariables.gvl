@@ -18,17 +18,26 @@ VAR_GLOBAL
 	Thermostat       : Thermostat;
 	OilConditioning  : OilConditioning;
 	FuelSupply       : FuelSupply;
+	FuelTank		 : FuelTank;
+
+	(* Sensor-Datenstrukturen *)
+	Sensor_OilPressure    : Sensor;
+	Sensor_FuelTankLevel : Sensor;
 
 	(* Funktionsbaustein-Instanzen in MAIN *)
 	AutomaticOperation : FB_AutomaticOperation;
 	fbThermostat       : FB_Thermostat;
 	fbOilConditioning  : FB_OilConditioning;
 	fbFuelSupply       : FB_FuelSupply;
-	fbMASS6000         : FB_MASS6000_DP;
+	fbMASS6001         : FB_MASS6000_DP;
+	fbMASS6002         : FB_MASS6000_DP;
 	fbSignalLights     : FB_SignalLights;
-
-	HW_DI_ECU_RUNNING : BOOL; (* Rueckmeldung Bosch MS7 ECU aktiv *)
-	HW_DI_FuelTank_Empty : BOOL; (* Fuellstand Kraftstofftank: TRUE = leer *)
+	fbFuelTank		   : FB_FuelTank;
+	fb_OilPressure     : FB_AnalogSensor;
+	fb_FuelTankLevel  : FB_AnalogSensor;
+	
+	
+	SLC_SAFE : BOOL := FALSE; (* Safety PLC (SLC) Running/Safe-Signal (von SLC beschrieben) *)
 END_VAR
 
 VAR_GLOBAL RETAIN

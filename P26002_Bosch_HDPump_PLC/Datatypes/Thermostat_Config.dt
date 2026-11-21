@@ -1,0 +1,10 @@
+TYPE Thermostat_Config :
+	STRUCT
+		name         : STRING(30) := 'Thermostat';
+		SV_tolerance : REAL := 0.5; (* °C *)
+		max_value      : INT := 90;
+		min_value      : INT := 20;
+		fan_on_offset  : REAL := 3.0; (* Luefter EIN ab target_setpoint + fan_on_offset [°C] *)
+		fan_off_offset : REAL := 1.0; (* Luefter AUS ab target_setpoint + fan_off_offset [°C] *)
+	END_STRUCT
+END_TYPE

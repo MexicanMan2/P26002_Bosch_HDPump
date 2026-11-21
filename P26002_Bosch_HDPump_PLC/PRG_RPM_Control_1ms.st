@@ -20,6 +20,7 @@ VAR
     fbSine              : FB_SineProfile;
     fbArrayPlayer       : FB_ArrayProfile;
     fbDrive             : FB_ProfibusDrive;
+    fbSEW_DP            : FB_SEW_Moviaxis_DP;
 
     (* --- Interne Signale --- *)
     fCurrentRpm         : REAL;
@@ -30,19 +31,29 @@ VAR
     bDriveReadyOut      : BOOL;
     bDriveErrorOut      : BOOL;
 
-    (* --- PROFINET / PROFIBUS I/O Mapping (Slot 4: SEW MOVIAXIS) --- *)
-    (* Ausgänge an Umrichter (PA 1..4 = 8 Byte) *)
-(*  q_SEW_Action        AT %Q* : INT;   (* PA 1: Aktion (20 = Linkslauf, 32 = Reset, 0 = Stopp) *) *)
-(*  q_SEW_SpeedSetpoint AT %Q* : INT;   (* PA 2: Motordrehzahl = Nockenwellendrehzahl / 1.43 *) *)
-(*  q_SEW_Accel         AT %Q* : INT;   (* PA 3: Beschleunigung [U/s] *) *)
-(*  q_SEW_Ruck          AT %Q* : INT;   (* PA 4: Ruck (fest 0) *) *)
+    (* --- PROFINET / PROFIBUS I/O Rohdaten (Slot 4: SEW MOVIAXIS, GSD: SEW_6006.GSD) --- *)
+    sew_raw_input       : ARRAY [0..7] OF BYTE; (* Eingang vom Gateway (PE 1..4), später z.B. AT %I* *)
+    sew_raw_output      : ARRAY [0..7] OF BYTE; (* Ausgang an das Gateway (PA 1..4), später z.B. AT %Q* *)
 
-    (* Eingänge von Umrichter (PE 1..4 = 8 Byte) *)
-(*  i_SEW_StatusWord    AT %I* : WORD;  (* PE 1: Statuswort Umrichter *) *)
-(*  i_SEW_ActualSpeed   AT %I* : INT;   (* PE 2: Motor-Istdrehzahl *) *)
-(*  i_SEW_ActualCurrent AT %I* : INT;   (* PE 3: Motorstrom *) *)
-(*  i_SEW_DiagInfo      AT %I* : WORD;  (* PE 4: Diagnose / Fehlercode *) *)
+    (* Entpackte Prozessdaten für FB_ProfibusDrive *)
+    q_SEW_Action        : INT := 0;   (* PA 1: Aktion (20 = Linkslauf, 32 = Reset, 0 = Stopp) *)
+    q_SEW_SpeedSetpoint : INT := 0;   (* PA 2: Motordrehzahl = Nockenwellendrehzahl / 1.43 *)
+    q_SEW_Accel         : INT := 500; (* PA 3: Beschleunigung [U/s] *)
+    q_SEW_Ruck          : INT := 0;   (* PA 4: Ruck (fest 0) *)
+
+    i_SEW_StatusWord    : WORD := 16#0000; (* PE 1: Statuswort Umrichter *)
+    i_SEW_ActualSpeed   : INT := 0;        (* PE 2: Motor-Istdrehzahl *)
+    i_SEW_ActualCurrent : INT := 0;        (* PE 3: Motorstrom *)
+    i_SEW_DiagInfo      : WORD := 16#0000; (* PE 4: Diagnose / Fehlercode *)
 END_VAR
+
+(* 0. PROFINET Rohdaten von Umrichter einlesen und decodieren *)
+fbSEW_DP.RawDataIn := PN_1_4_Input_byte;
+fbSEW_DP.ACT_Read;
+i_SEW_StatusWord    := fbSEW_DP.nStatusWord;
+i_SEW_ActualSpeed   := fbSEW_DP.nActualSpeed;
+i_SEW_ActualCurrent := fbSEW_DP.nActualCurrent;
+i_SEW_DiagInfo      := fbSEW_DP.nDiagInfo;
 
 (* 1. Profilberechnung je nach Auswahl in Drive_IF.Cmd *)
 CASE Drive_IF.Cmd.eProfileType OF
@@ -116,18 +127,26 @@ fbDrive(
     fRpmSetpoint        := fTargetRpm,
     fRampAccel          := Drive_IF.Cmd.fRampAccel,
     fGearRatio          := 1.43,
-(*  i_nStatusWord       := i_SEW_StatusWord, *)
-(*  i_nActualSpeed      := i_SEW_ActualSpeed, *)
-(*  i_nActualCurrent    := i_SEW_ActualCurrent, *)
-(*  i_nDiagInfo         := i_SEW_DiagInfo, *)
-(*  q_nActionCode       => q_SEW_Action, *)
-(*  q_nSpeedSetpoint    => q_SEW_SpeedSetpoint, *)
-(*  q_nRampAccel        => q_SEW_Accel, *)
-(*  q_nRuck             => q_SEW_Ruck, *)
+    i_nStatusWord       := i_SEW_StatusWord,
+    i_nActualSpeed      := i_SEW_ActualSpeed,
+    i_nActualCurrent    := i_SEW_ActualCurrent,
+    i_nDiagInfo         := i_SEW_DiagInfo,
+    q_nActionCode       => q_SEW_Action,
+    q_nSpeedSetpoint    => q_SEW_SpeedSetpoint,
+    q_nRampAccel        => q_SEW_Accel,
+    q_nRuck             => q_SEW_Ruck,
     rActualRpmNW        => fActualRpmNW,
     bDriveReady         => bDriveReadyOut,
     bDriveError         => bDriveErrorOut
 );
+
+(* 4.1 Sollwerte in PROFINET Ausgangs-Rohdaten encodieren *)
+fbSEW_DP.nActionCode    := q_SEW_Action;
+fbSEW_DP.nSpeedSetpoint := q_SEW_SpeedSetpoint;
+fbSEW_DP.nRampAccel     := q_SEW_Accel;
+fbSEW_DP.nRuck          := q_SEW_Ruck;
+fbSEW_DP.ACT_Write;
+PN_1_4_Output_byte          := fbSEW_DP.RawDataOut;
 
 (* 5. Rückmeldungen in Drive_IF.Status schreiben *)
 Drive_IF.Status.bDriveReady       := bDriveReadyOut;
