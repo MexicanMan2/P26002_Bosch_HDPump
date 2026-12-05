@@ -69,9 +69,21 @@ IF NOT fbIO_OilConditioning.enable THEN
 	HW_AO_OilPressure := 0;
 	fbIO_OilConditioning.pressure_SVaccepted := FALSE;
 	fbIO_OilConditioning.temperature_SVaccepted := FALSE;
+	(* PID-Integrator im Stopp/Standby aktiv auf 0 zuruecksetzen *)
+	PID_Controller(
+		Enable    := 0,
+		SetValue  := 0.0,
+		ActValue  := fbIO_OilConditioning.actualOil_pressure,
+		PValue    := fbIO_OilConditioning.Config.PID[1],
+		IValue    := fbIO_OilConditioning.Config.PID[2],
+		DValue    := fbIO_OilConditioning.Config.PID[3],
+		TS        := TS,
+		T1        := T1,
+		MaxOutput := MaxOutput,
+		MinOutput := MinOutput
+	);
+	fbIO_OilConditioning.pid_error := PID_Controller.Error;
 	RETURN;
-ELSE
-	Enable := 3;
 END_IF;
 
 (* 4. Einheitliches, stopp-dominantes Start/Stopp-Handling *)
@@ -102,43 +114,45 @@ fbIO_OilConditioning.pressure_SVaccepted := INRANGE(
 );
 
 IF bRunning AND fbIO_OilConditioning.pressure_SVaccepted THEN
-	(* PID-Regler aufrufen *)
-	PID_Controller(
-		Enable    := Enable,
-		SetValue  := fbIO_OilConditioning.setOil_pressure,
-		ActValue  := fbIO_OilConditioning.actualOil_pressure,
-		PValue    := fbIO_OilConditioning.Config.PID[1],
-		IValue    := fbIO_OilConditioning.Config.PID[2],
-		DValue    := fbIO_OilConditioning.Config.PID[3],
-		TS        := TS,
-		T1        := T1,
-		MaxOutput := MaxOutput,
-		MinOutput := MinOutput
-	);
-	fbIO_OilConditioning.pid_error := PID_Controller.Error;
+	Enable := 3;
+ELSE
+	Enable := 0;
+END_IF;
 
+(* PID-Regler zyklisch aufrufen: Enable=3 regelt, Enable=0 resettet Integrator auf 0 *)
+PID_Controller(
+	Enable    := Enable,
+	SetValue  := fbIO_OilConditioning.setOil_pressure,
+	ActValue  := fbIO_OilConditioning.actualOil_pressure,
+	PValue    := fbIO_OilConditioning.Config.PID[1],
+	IValue    := fbIO_OilConditioning.Config.PID[2],
+	DValue    := fbIO_OilConditioning.Config.PID[3],
+	TS        := TS,
+	T1        := T1,
+	MaxOutput := MaxOutput,
+	MinOutput := MinOutput
+);
+fbIO_OilConditioning.pid_error := PID_Controller.Error;
+
+IF (Enable = 3) AND (MaxOutput > 0.0) THEN
 	(* Ausgangsspannung berechnen und auf Klemme %QD3.2 skalieren (-10V..+10V) *)
-	IF MaxOutput > 0.0 THEN
-		voltage_val := (PID_Controller.OutVar / MaxOutput) * 10.0; (* 0.0 .. 10.0 V *)
-		IF voltage_val < 0.0 THEN
-			voltage_val := 0.0;
-		ELSIF voltage_val > 10.0 THEN
-			voltage_val := 10.0;
-		END_IF;
-
-		(* Symmetrisch skalieren: -10V = -32768, 0V = 0, +10V = 32767 *)
-		HW_AO_OilPressure := REAL_TO_DINT(
-			FUN_ScaleRaw_to_Value(
-				RawValue   := voltage_val,
-				ScaledLow  := -32768.0,
-				ScaledHigh := 32767.0,
-				RawLow     := -10.0,
-				RawHigh    := 10.0
-			)
-		);
-	ELSE
-		HW_AO_OilPressure := 0;
+	voltage_val := (PID_Controller.OutVar / MaxOutput) * 10.0; (* 0.0 .. 10.0 V *)
+	IF voltage_val < 0.0 THEN
+		voltage_val := 0.0;
+	ELSIF voltage_val > 10.0 THEN
+		voltage_val := 10.0;
 	END_IF;
+
+	(* Symmetrisch skalieren: -10V = -32768, 0V = 0, +10V = 32767 *)
+	HW_AO_OilPressure := REAL_TO_DINT(
+		FUN_ScaleRaw_to_Value(
+			RawValue   := voltage_val,
+			ScaledLow  := -32768.0,
+			ScaledHigh := 32767.0,
+			RawLow     := -10.0,
+			RawHigh    := 10.0
+		)
+	);
 ELSE
 	HW_AO_OilPressure := 0;
 END_IF;

@@ -17,10 +17,6 @@
 <variable name="I" permission="W" type="BOOL"/>
 <variable name="Q" permission="R" type="BOOL"/>
 </block>
-<block modelPath="GlobalVariables.vc:GlobalVariables/SVI Variables/P26001_H/.system/ALARM_QA1_Discrepancy" name="ERROR_QA1_Discrepancy" path="GlobalVariables.vc:P26001_H/.system/ALARM_QA1_Discrepancy" safetyLevel="NORMAL" type="Variable" version="0.0.1">
-<bounds height="12" width="170" x="780" y="320"/>
-<variable name="I" permission="W" type="BOOL"/>
-</block>
 <block modelPath="GlobalVariables.vc:GlobalVariables/Global Variables/Reset_Emergency_Stop" name="Reset_Emergency_Stop22" path="GlobalVariables.vc:Reset_Emergency_Stop" safetyLevel="NORMAL" type="Variable" version="0.0.1">
 <bounds height="12" width="158" x="350" y="290"/>
 <variable name="I" permission="W" type="BOOL"/>
@@ -68,10 +64,6 @@
 <bounds height="12" width="110" x="800" y="220"/>
 <variable name="Q" permission="R" type="BOOL"/>
 </block>
-<block modelPath="GlobalVariables.vc:GlobalVariables/SVI Variables/P26001_H/.system/ALARM_QA2_Discrepancy" name="ERROR_QA2_Discrepancy" path="GlobalVariables.vc:P26001_H/.system/ALARM_QA2_Discrepancy" safetyLevel="NORMAL" type="Variable" version="0.0.1">
-<bounds height="12" width="170" x="1240" y="320"/>
-<variable name="I" permission="W" type="BOOL"/>
-</block>
 <block modelPath="HWConfig.hc:HWConfig/SLC/V_QA6" name="SLC_reqQA1" path="HWConfig.hc:SLC/V_QA6" safetyLevel="SAFE" type="Variable" version="0.0.1">
 <bounds height="12" width="101" x="820" y="200"/>
 <variable name="I" permission="W" type="BOOL"/>
@@ -97,6 +89,22 @@
 </block>
 <block modelPath="HWConfig.hc:HWConfig/SLC/FU_ShutOff_GS_TA1" name="FU_ShutOff_GS_TA1" path="HWConfig.hc:SLC/FU_ShutOff_GS_TA1" safetyLevel="SAFE" type="Variable" version="0.0.1">
 <bounds height="12" width="140" x="1580" y="140"/>
+<variable name="I" permission="W" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/SVI Variables/P26002_B/.system/ALARM_QA6_Discrepancy" name="ERROR_QA1_Discrepancy2" path="GlobalVariables.vc:P26002_B/.system/ALARM_QA6_Discrepancy" safetyLevel="NORMAL" type="Variable" version="0.0.1">
+<bounds height="12" width="170" x="790" y="320"/>
+<variable name="I" permission="W" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/SVI Variables/P26002_B/.system/ALARM_QA7_Discrepancy" name="ERROR_QA2_Discrepancy" path="GlobalVariables.vc:P26002_B/.system/ALARM_QA7_Discrepancy" safetyLevel="NORMAL" type="Variable" version="0.0.1">
+<bounds height="12" width="170" x="1250" y="320"/>
+<variable name="I" permission="W" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/Global Variables/AlwaysTrue" name="AlwaysTrue" path="GlobalVariables.vc:AlwaysTrue" safetyLevel="CONSTANT" type="Variable" version="0.0.1">
+<bounds height="12" width="93" x="1340" y="240"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/SVI Variables/P26002_B/.system/ALARM_SLC_NotRunning" name="ALARM_SLC_NotRunning" path="GlobalVariables.vc:P26002_B/.system/ALARM_SLC_NotRunning" safetyLevel="NORMAL" type="Variable" version="0.0.1">
+<bounds height="12" width="166" x="1530" y="240"/>
 <variable name="I" permission="W" type="BOOL"/>
 </block>
 <block modelPath="HWConfig.hc:HWConfig/SLC/FU_ENABLE_GS_TA1" name="FU_ENABLE_GS_TA1" path="HWConfig.hc:SLC/FU_ENABLE_GS_TA1" safetyLevel="SAFE" type="Variable" version="0.0.1">
@@ -273,7 +281,7 @@
 </connection>
 <connection name="connection">
 <from modelPath="ActivateContractors/RS22/Q/PinPort" path="RS22/Q"/>
-<to modelPath="ActivateContractors/ERROR_QA1_Discrepancy/I/PinPort" path="ERROR_QA1_Discrepancy/I"/>
+<to modelPath="ActivateContractors/ERROR_QA1_Discrepancy2/I/PinPort" path="ERROR_QA1_Discrepancy2/I"/>
 </connection>
 <connection name="connection">
 <from modelPath="ActivateContractors/XOR/Q/PinPort" path="XOR/Q"/>
@@ -319,8 +327,12 @@
 <from modelPath="ActivateContractors/SAFE_OPERATION_ENABLED/Q/PinPort" path="SAFE_OPERATION_ENABLED/Q"/>
 <to modelPath="ActivateContractors/FU_ENABLE_GS_TA1/I/PinPort" path="FU_ENABLE_GS_TA1/I"/>
 </connection>
+<connection name="connection">
+<from modelPath="ActivateContractors/AlwaysTrue/Q/PinPort" path="AlwaysTrue/Q"/>
+<to modelPath="ActivateContractors/ALARM_SLC_NotRunning/I/PinPort" path="ALARM_SLC_NotRunning/I"/>
+</connection>
 </connections>
 </FBDiagram>
 </content>
-<checksum memoryRepresentation="UTF-8">996267c043c46e7111b6f0737dee9cff</checksum>
+<checksum memoryRepresentation="UTF-8">8d5c5a3decf1de2d120c3eca836bf60f</checksum>
 </xml>

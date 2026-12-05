@@ -7,12 +7,13 @@ VAR_INPUT
     sequence_active : BOOL;
     
     coldStart_oil_pressure: REAL := 1.8; (* bar *)
-	coldStart_oil_min_tempterature: REAL := 50; (* °C *)
-	coldStart_fuelsupply_pressure: REAL := 2; (* bar *)
-	coldStart_fuelsupply_min_tempterature: REAL := 50; (* °C *)
-	coldStart_RPM_settings: REAL := 2000; 
+	coldStart_oil_min_tempterature: REAL := 50.0; (* °C *)
+	coldStart_fuelsupply_pressure: REAL := 2.0; (* bar *)
+	coldStart_fuelsupply_min_tempterature: REAL := 60.0; (* °C *)
+	coldStart_RPM_settings: REAL := 2000.0; 
 	
-	normalOperation_oil_pressure: REAL := 2.5;(* bar *)
+	normalOperation_oil_pressure: REAL := 2.5; (* bar *)
+	normalOperation_fuelsupply_pressure: REAL := 6.0; (* bar *)
 END_VAR
 
 VAR_OUTPUT
@@ -31,7 +32,8 @@ VAR_OUTPUT
     coldStart_RPM : REAL;
     
      (* --- Konfiguration --- *)
-    current_OP: OPoint;
+    current_OP      : OPoint;
+    nCurrentOPIndex : INT := 1; (* Aktueller Index in OP_List[1..10] *)
     
 END_VAR
 
@@ -53,6 +55,9 @@ VAR
     
     prep_settle_timer: TON;
     prep_settle_time: TIME := T#60s;
+    bRpmRampAllowed: BOOL := FALSE;
+    bNormalPressuresActive: BOOL := FALSE;
+    bWaitingForNextOP: BOOL := FALSE; (* TRUE = Pos N+1 leer -> warm in OP_PREP warten *)
     
 	bEntry			: BOOL := TRUE;
 	bInitDone       : BOOL := FALSE;
@@ -63,14 +68,19 @@ END_VAR
 (* -------- Enable-Gate -------- *)
 (* ----------------------------- *)
 IF NOT Enable OR system_state.state = SYS_ERROR OR system_state.state = SYS_STANDBY THEN
-	bInitDone      := FALSE;
-    State          := OP_INIT;
-    LastState      := OP_INIT;
-    Busy           := FALSE;
-    Done           := FALSE;
-    Error          := FALSE;
-    start_sequence := FALSE;
-    stop_sequence  := FALSE;
+	bInitDone              := FALSE;
+    State                  := OP_INIT;
+    LastState              := OP_INIT;
+    Busy                   := FALSE;
+    Done                   := FALSE;
+    Error                  := FALSE;
+    start_sequence         := FALSE;
+    stop_sequence          := FALSE;
+    rpm_rampup_Done        := FALSE;
+    bRpmRampAllowed        := FALSE;
+    bNormalPressuresActive := FALSE;
+    bWaitingForNextOP      := FALSE;
+    nCurrentOPIndex        := 1;
     prep_settle_timer(IN := FALSE, PT := prep_settle_time);
     IO_User.Input.start := FALSE;
     RETURN;
@@ -115,7 +125,6 @@ CASE State OF
 	    
 	    IF bInitDone THEN
 	        NextState := OP_IDLE;
-	        IO_User.Output.operation_status_msg := 'INFO: OP Manager initialized.';
 	    END_IF
 	    
     OP_IDLE:
@@ -139,60 +148,101 @@ CASE State OF
 		IO_OilConditioning.enable := TRUE;
 		IO_FuelSupply.enable := TRUE;
 	    
-	    (* Thermostat an *)
-	    IO_Thermostat.target_setpoint := current_OP.Fuel_temperature;
+	    (* 1. Thermostat SOFORT an: Default >= 60 °C, direkt hoeher falls OP mehr vorgibt *)
+	    IF current_OP.Fuel_temperature > coldStart_fuelsupply_min_tempterature THEN
+	    	IO_Thermostat.target_setpoint := current_OP.Fuel_temperature;
+	    ELSE
+	    	IO_Thermostat.target_setpoint := coldStart_fuelsupply_min_tempterature;
+	    END_IF;
 	    IO_Thermostat.start := TRUE;
 	    
-	    (* Ölkonditionierung an *)
-	    IF (IO_OilConditioning.actualOil_temperature < coldStart_oil_min_tempterature+5) THEN
+	    (* 2. Oelkonditionierung SOFORT an: 1.8 bar bis 55 °C, ab 55 °C -> 2.5 bar (bzw. OP-Sollwert) *)
+	    IF (IO_OilConditioning.actualOil_temperature < (coldStart_oil_min_tempterature + 5.0)) THEN
 	    	IO_OilConditioning.setOil_pressure := coldStart_oil_pressure;
 	    ELSE
 	    	IF current_OP.Oil_pressure > normalOperation_oil_pressure THEN
 	    		IO_OilConditioning.setOil_pressure := current_OP.Oil_pressure;
 	    	ELSE
-	    		IO_OilConditioning.setOil_pressure := normalOperation_oil_pressure; (* Agleich OP-Vorgabe *)
-	    	END_IF
-	    END_IF
+	    		IO_OilConditioning.setOil_pressure := normalOperation_oil_pressure;
+	    	END_IF;
+	    END_IF;
 	    
-	    IO_OilConditioning.setOil_temperature := current_OP.Oil_temperature; (* Wie bekomme ich die Temperatur ins ÖL? *)
-	    
+	    IO_OilConditioning.setOil_temperature := current_OP.Oil_temperature;
 	    IO_OilConditioning.start := TRUE;
 	    
-	    (* Ramp up RPM *)
+	    (* 3. Kraftstoff-Vordruckpumpe SOFORT an: im Kaltstart 2.0 bar Vordruck, nach Kaltstart Betriebsdruck *)
+	    IF NOT bNormalPressuresActive THEN
+	    	IO_FuelSupply.SVreq := coldStart_fuelsupply_pressure;
+	    ELSE
+	    	IF current_OP.Fuel_supply_pressure > 0.0 THEN
+	    		IO_FuelSupply.SVreq := current_OP.Fuel_supply_pressure;
+	    	ELSE
+	    		IO_FuelSupply.SVreq := normalOperation_fuelsupply_pressure;
+	    	END_IF;
+	    END_IF;
+	    IO_FuelSupply.start := TRUE;
+	    
+	    (* 4. Entry-Reset & Drehzahlrampe (0 -> 2000 U/min) ERST starten wenn Vordruck & Oeldruck anliegen! *)
 	    IF bEntry THEN
-	    	rpm_rampup(bExecute := FALSE); (* Einmal zurücksetzen *)
+	    	rpm_rampup(bExecute := FALSE);
+	    	rpm_rampup_Done        := FALSE;
+	    	bRpmRampAllowed        := FALSE;
+	    	bNormalPressuresActive := FALSE;
 	    	prep_settle_timer(IN := FALSE, PT := prep_settle_time);
 	    ELSE
-			rpm_rampup(
-			 	bExecute := TRUE,
-			 	fStartVal := 0.0,
-			 	fTargetVal := coldStart_RPM_settings,
-			 	tRampTime := rpm_rampup_time,
-			 	fCurrentVal => coldStart_RPM,
-			 	bDone => rpm_rampup_Done
-			);
-		END_IF
+	    	IF IO_FuelSupply.SVreached AND IO_OilConditioning.pressure_SVreached THEN
+	    		bRpmRampAllowed := TRUE;
+	    	END_IF;
+
+	    	IF bRpmRampAllowed THEN
+				rpm_rampup(
+				 	bExecute := TRUE,
+				 	fStartVal := 0.0,
+				 	fTargetVal := coldStart_RPM_settings,
+				 	tRampTime := rpm_rampup_time,
+				 	fCurrentVal => coldStart_RPM,
+				 	bDone => rpm_rampup_Done
+				);
+			ELSE
+				coldStart_RPM   := 0.0;
+				rpm_rampup_Done := FALSE;
+			END_IF;
+		END_IF;
 	    
+	    (* 5. Falls im Warmhalte-Wartezustand: pruefen ob naechster OP (z. B. Pos 2) jetzt befuellt wurde *)
+	    IF bWaitingForNextOP THEN
+	    	IF (nCurrentOPIndex >= 1) AND (nCurrentOPIndex <= 10) THEN
+	    		IF IO_GlobalOP_List[nCurrentOPIndex].ProfileConfig.bDataReady AND
+	    		   NOT IO_GlobalOP_List[nCurrentOPIndex].processed THEN
+	    			current_OP := IO_GlobalOP_List[nCurrentOPIndex];
+	    			current_OP.ProfileConfig.bProfileValid := TRUE;
+	    			bWaitingForNextOP := FALSE;
+	    		END_IF;
+	    	END_IF;
+	    END_IF;
+
+	    (* 6. Umschaltung auf Kraftstoff-Betriebsdruck sobald gueltiger OP anliegt, Oel >= 55 °C, Thermostat auf Soll & Kaltstart-RPM erreicht *)
+	    IF (NOT bWaitingForNextOP) AND
+	       (IO_OilConditioning.actualOil_temperature >= (coldStart_oil_min_tempterature + 5.0)) AND
+	       IO_Thermostat.SVreached AND
+	       rpm_rampup_Done THEN
+	    	bNormalPressuresActive := TRUE;
+	    END_IF;
+	    
+	    (* 7. Finale Beruhigungszeit (prep_settle_time) wenn alle Betriebs-Sollwerte stabil anliegen *)
 	    prep_settle_timer(
-	    	IN := IO_Thermostat.SVreached AND
+	    	IN := (NOT bWaitingForNextOP) AND
+	    	      bNormalPressuresActive AND
+	    	      IO_Thermostat.SVreached AND
 	    	      IO_OilConditioning.pressure_SVreached AND
-	    	      IO_OilConditioning.temperature_SVreached,
+	    	      IO_FuelSupply.SVreached AND
+	    	      rpm_rampup_Done,
 	    	PT := prep_settle_time
 	    );
 	    
 	    IF prep_settle_timer.Q THEN
-	    	IO_FuelSupply.SVreq := current_OP.Fuel_supply_pressure;
-	    	IO_FuelSupply.start := TRUE;
-	    END_IF
-	    
-	    IF IO_Thermostat.SVreached AND
-	    	IO_OilConditioning.pressure_SVreached AND
-	    	IO_OilConditioning.temperature_SVreached AND
-	    	IO_FuelSupply.SVreached AND
-	    	rpm_rampup_Done THEN
-	    	
 	    	NextState := OP_EXECUTE;
-	    END_IF 
+	    END_IF;
 	    
 	    
     OP_EXECUTE:
@@ -218,22 +268,33 @@ CASE State OF
 	    
 	    IO_Thermostat.enable := TRUE;
 		IO_OilConditioning.enable := TRUE;
-(*		IO_FuelSupply.enable := TRUE; *)
 	        
 	    (* Benzin-Versorgung aus *)
 	    IO_FuelSupply.stop := TRUE;
 	    
 	    (* Nockenwellenantrieb-Sequenz sicher stoppen *)
 	    stop_sequence := TRUE;
+
+	    (* Abgeschlossenen OP markieren & Index auf naechste Position weiterschalten *)
+	    IF bEntry AND (nCurrentOPIndex >= 1) AND (nCurrentOPIndex <= 10) THEN
+	    	IO_GlobalOP_List[nCurrentOPIndex].processed := TRUE;
+	    	IF nCurrentOPIndex < 10 THEN
+	    		nCurrentOPIndex := nCurrentOPIndex + 1;
+	    	END_IF;
+	    END_IF;
 	    
 	    IF IO_User.Input.continuous THEN
+	    	(* Naechsten OP pruefen; falls leer, warm in OP_PREP (Kaltstart-Bedingungen) warten *)
 	    	Act_CheckStartConditions;
+	    	IF NextState <> OP_PREP THEN
+	    		bWaitingForNextOP := TRUE;
+	    		NextState := OP_PREP;
+	    	END_IF;
 	    ELSE
-	    	(*Cooldown: Thermostat aus, Ölkonditionierung aus*);
+	    	(* Cooldown: Thermostat aus, Oelkonditionierung aus *)
 	    	IO_Thermostat.stop := TRUE;
 	    	IO_OilConditioning.stop := TRUE;
-	    	
-	    END_IF
+	    END_IF;
 	
 	OP_ERROR_SHUTDOWN:
 	    Error := TRUE;
@@ -249,25 +310,25 @@ END_CASE;
 (* ------------------------------------------------ *)
 (* Global transitions                               *)
 (* ------------------------------------------------ *)
-IF IO_User.Input.cancel THEN
-    IF State <> OP_INIT AND State <> OP_ERROR THEN
+IF IO_User.Input.cancel OR Stop THEN
+    IF State = OP_ERROR_SHUTDOWN THEN
+        NextState := OP_ERROR;
+    ELSIF State <> OP_INIT AND State <> OP_ERROR THEN
         NextState := OP_FINISHED;
-        IO_User.Input.start := FALSE;
-        IO_User.Input.continuous := FALSE;
-    ELSIF State = OP_ERROR_SHUTDOWN THEN
-    	NextState := OP_ERROR;
-    	IO_User.Input.start := FALSE;
-        IO_User.Input.continuous := FALSE;
-    END_IF
-END_IF
+    END_IF;
+    IO_User.Input.start      := FALSE;
+    IO_User.Input.continuous := FALSE;
+    IO_User.Input.cancel     := FALSE;
+END_IF;
 
 IF IO_User.Input.skipOP THEN
     IF State <> OP_INIT AND State <> OP_ERROR THEN
-        NextState := OP_FINISHED;
-        IO_User.Input.start := TRUE;
+        NextState                := OP_FINISHED;
+        IO_User.Input.start      := TRUE;
         IO_User.Input.continuous := TRUE;
-    END_IF
-END_IF
+    END_IF;
+    IO_User.Input.skipOP := FALSE;
+END_IF;
 
 (* ------------------------------------------------ *)
 (* ---------- Subsystem Error Detection ----------- *)
@@ -305,14 +366,15 @@ ACTIONS
 	END_ACTION
 	
 	ACTION Act_CheckStartConditions
-		
-		current_OP := IO_GlobalOP_List[1]; (* Aktuell keine OP-Liste unterstützt *)
-		
-		IF current_OP.ProfileConfig.bDataReady AND NOT current_OP.processed THEN
-			current_OP.ProfileConfig.bProfileValid := TRUE;
-			NextState := OP_PREP;
-		END_IF
-	
+		IF (nCurrentOPIndex >= 1) AND (nCurrentOPIndex <= 10) THEN
+			IF IO_GlobalOP_List[nCurrentOPIndex].ProfileConfig.bDataReady AND
+			   NOT IO_GlobalOP_List[nCurrentOPIndex].processed THEN
+				current_OP := IO_GlobalOP_List[nCurrentOPIndex];
+				current_OP.ProfileConfig.bProfileValid := TRUE;
+				bWaitingForNextOP := FALSE;
+				NextState := OP_PREP;
+			END_IF;
+		END_IF;
 	END_ACTION
 	
 END_ACTIONS

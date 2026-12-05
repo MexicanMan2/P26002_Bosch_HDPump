@@ -59,9 +59,21 @@ IF NOT fbIO_FuelSupply.enable THEN
 	HW_AO_FuelPumpSupplyVoltage := 0;
 	fbIO_FuelSupply.running     := FALSE;
 	Enable                      := 0;
+	(* PID-Integrator im Stopp/Standby aktiv auf 0 zuruecksetzen *)
+	PID_Controller(
+		Enable    := 0,
+		SetValue  := 0.0,
+		ActValue  := fbIO_FuelSupply.AV,
+		PValue    := fbIO_FuelSupply.Config.PID[1],
+		IValue    := fbIO_FuelSupply.Config.PID[2],
+		DValue    := fbIO_FuelSupply.Config.PID[3],
+		TS        := TS,
+		T1        := T1,
+		MaxOutput := MaxOutput,
+		MinOutput := MinOutput
+	);
+	fbIO_FuelSupply.pid_error := PID_Controller.Error;
 	RETURN;
-ELSE
-	Enable := 3;
 END_IF;
 
 (* 3. Einheitliches, stopp-dominantes Start/Stopp-Handling *)
@@ -76,6 +88,13 @@ END_IF;
 
 HW_DO_EnableAdjPowerSupply := bRunning;
 fbIO_FuelSupply.running    := bRunning;
+
+(* PID-Regler nur bei aktivem Start freigeben; bei Stopp aktiv resetten (Anti-Windup) *)
+IF bRunning THEN
+	Enable := 3;
+ELSE
+	Enable := 0;
+END_IF;
 
 (* 5. Neuen Sollwert übernehmen *)
 IF ABS(fbIO_FuelSupply.SV - fbIO_FuelSupply.SVreq) > 0.01 THEN

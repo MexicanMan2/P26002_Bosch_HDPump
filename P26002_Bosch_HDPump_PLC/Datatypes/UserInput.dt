@@ -5,6 +5,8 @@ TYPE UserInput :
 		StandbyModeReq   : BOOL := FALSE; (* TRUE to switch to Standby Mode *)
 		reset_Error_byUser : BOOL := FALSE; (* Trigger to reset the Safety Modul in Error State *)
 		EmgStop_Req_byUser: BOOL := FALSE; (* Trigger a EmgStop by Software manually *)
+		Req_LockDoors      : BOOL := FALSE; (* TRUE = Tuerverriegelung anfordern (an SLC) *)
+		Freetrigger        : BOOL := FALSE; (* Manueller Event-Trigger: Puls auf %QX4.7 + Counter +1 *)
 		
 		(* Sequence Start/Stop Behavior (Automatik) *)
 		start : BOOL := FALSE; (* Start Sequence *)

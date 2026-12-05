@@ -2,6 +2,7 @@ VAR_GLOBAL
 	system : System;
 	req_EmgStop_bySoftware : BOOL := FALSE;
 	reset_EmgStop : BOOL := FALSE;
+	req_Operation : BOOL := FALSE;
 
 	User : User_InOut;
 	OP_List: ARRAY[0..10] OF OPoint;
@@ -21,23 +22,33 @@ VAR_GLOBAL
 	FuelTank		 : FuelTank;
 
 	(* Sensor-Datenstrukturen *)
-	Sensor_OilPressure    : Sensor;
-	Sensor_FuelTankLevel : Sensor;
+	Sensor_OilPressure       : Sensor;
+	Sensor_FuelTankLevel     : Sensor;
+	Sensor_Torque            : Sensor; (* Kistler 4503B Drehmoment, GIO Kanal 5 *)
+	Sensor_DiffPress_Supply  : Sensor; (* Differenzdruck Supply, GIO Kanal 8 *)
+	Sensor_DiffPress_Testing : Sensor; (* Differenzdruck Testing, GIO Kanal 9 *)
+	Sensor_T_HDPout          : Sensor; (* Kistler Temperatur T_HDPout, GIO Kanal 10 *)
+	Sensor_T_RailA           : Sensor; (* Kistler Temperatur T_RailA, GIO Kanal 11 *)
+	Sensor_T_RailB           : Sensor; (* Kistler Temperatur T_RailB, GIO Kanal 12 *)
 
 	(* Funktionsbaustein-Instanzen in MAIN *)
-	AutomaticOperation : FB_AutomaticOperation;
-	fbThermostat       : FB_Thermostat;
-	fbOilConditioning  : FB_OilConditioning;
-	fbFuelSupply       : FB_FuelSupply;
-	fbMASS6001         : FB_MASS6000_DP;
-	fbMASS6002         : FB_MASS6000_DP;
-	fbSignalLights     : FB_SignalLights;
-	fbFuelTank		   : FB_FuelTank;
-	fb_OilPressure     : FB_AnalogSensor;
-	fb_FuelTankLevel  : FB_AnalogSensor;
+	AutomaticOperation    : FB_AutomaticOperation;
+	fbThermostat          : FB_Thermostat;
+	fbOilConditioning     : FB_OilConditioning;
+	fbFuelSupply          : FB_FuelSupply;
+	fbMASS6001            : FB_MASS6000_DP;
+	fbMASS6002            : FB_MASS6000_DP;
+	fbSignalLights        : FB_SignalLights;
+	fbFuelTank            : FB_FuelTank;
+	fb_OilPressure        : FB_AnalogSensor;
+	fb_FuelTankLevel      : FB_AnalogSensor;
+	fb_Torque             : FB_AnalogSensor;
+	fb_DiffPress_Supply   : FB_AnalogSensor;
+	fb_DiffPress_Testing  : FB_AnalogSensor;
+	fb_T_HDPout           : FB_AnalogSensor;
+	fb_T_RailA            : FB_AnalogSensor;
+	fb_T_RailB            : FB_AnalogSensor;
 	
-	
-	SLC_SAFE : BOOL := FALSE; (* Safety PLC (SLC) Running/Safe-Signal (von SLC beschrieben) *)
 END_VAR
 
 VAR_GLOBAL RETAIN

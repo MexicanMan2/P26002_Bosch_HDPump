@@ -63,7 +63,7 @@ fbIO_Thermostat.SVaccepted := INRANGE(
 	Upper := fbIO_Thermostat.Config.max_value
 );
 
-(* 5. Sollwert-Ausgabe an Klemme %QD3.10 *)
+(* 5. Sollwert-Ausgabe an Klemme %QD3.6 *)
 IF bRunning THEN
 	fbIO_Thermostat.control_active := TRUE;
 	IF fbIO_Thermostat.SVaccepted THEN

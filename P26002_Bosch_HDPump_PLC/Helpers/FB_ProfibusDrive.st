@@ -52,7 +52,7 @@ VAR
     fAccelCalc          : REAL;
 END_VAR
 
-(* 1. Fehler- und Statusauswertung *)
+(* 1. Fehler- und Statusauswertung (SEW Statuswort 1: Bit 0 = Freigabe/Bereit, Bit 1 = Stoerung, Bit 2 = Endstufe, Bit 3 = Bremse) *)
 bDriveReady := (i_nStatusWord AND 16#0001) <> 16#0000;
 bDriveError := (i_nStatusWord AND 16#0002) <> 16#0000;
 

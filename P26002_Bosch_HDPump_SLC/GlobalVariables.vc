@@ -4,7 +4,6 @@
 <VariablesConfiguration modelClass="VariablesConfiguration" name="GlobalVariables" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85">
 <ModelComposite modelClass="ModelComposite" name="Global Variables" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85">
 <variable delay="0" initialValue="0" modelClass="Variable" name="SLC_SAFE" permission="RW" pulsed="false" safetyLevel="SAFE" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
-<variable delay="0" initialValue="0" modelClass="Variable" name="REQ_OPERATION" permission="RW" pulsed="false" safetyLevel="NORMAL" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
 <variable delay="0" initialValue="0" modelClass="Variable" name="DOORS_SAFE" permission="RW" pulsed="false" safetyLevel="SAFE" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
 <variable delay="0" initialValue="500" modelClass="Variable" name="DiscrepancyTime" permission="R" pulsed="false" safetyLevel="CONSTANT" type="TIME" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
 <variable delay="0" initialValue="1" modelClass="Variable" name="AlwaysTrue" permission="R" pulsed="false" safetyLevel="CONSTANT" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
@@ -13,8 +12,32 @@
 <variable delay="0" initialValue="0" modelClass="Variable" name="REQ_CONTACTORS" permission="RW" pulsed="false" safetyLevel="SAFE" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
 <variable delay="0" initialValue="0" modelClass="Variable" name="SAFE_OPERATION_ENABLED" permission="RW" pulsed="false" safetyLevel="SAFE" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
 </ModelComposite>
-<ModelComposite modelClass="ModelComposite" name="SVI Variables" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+<ModelComposite modelClass="ModelComposite" name="SVI Variables" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85">
+<module modelClass="SoftwareModule" name="P26002_B" version="0.1.1">
+<variable delay="0" initialValue="0" modelClass="SviVariable" name=".reset_EmgStop" permission="R" pulsed="false" safetyLevel="NORMAL" sviAddress="P26002_B/.reset_EmgStop" sviExport="false" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+<variable delay="0" initialValue="0" modelClass="SviVariable" name=".req_EmgStop_bySoftware" permission="R" pulsed="false" safetyLevel="NORMAL" sviAddress="P26002_B/.req_EmgStop_bySoftware" sviExport="false" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+<folder modelClass="VariableFolder" name=".system" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85">
+<variable delay="0" initialValue="0" modelClass="SviVariable" name="ALARM_DOOR_DRIVE" permission="W" pulsed="false" safetyLevel="NORMAL" sviAddress="P26002_B/.system/ALARM_DOOR_DRIVE" sviExport="false" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+<variable delay="0" initialValue="0" modelClass="SviVariable" name="ALARM_DOOR_KW" permission="W" pulsed="false" safetyLevel="NORMAL" sviAddress="P26002_B/.system/ALARM_DOOR_KW" sviExport="false" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+<variable delay="0" initialValue="0" modelClass="SviVariable" name="ALARM_DOOR_TESTING" permission="W" pulsed="false" safetyLevel="NORMAL" sviAddress="P26002_B/.system/ALARM_DOOR_TESTING" sviExport="false" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+<variable delay="0" initialValue="0" modelClass="SviVariable" name="ALARM_EmgStop_bySoftware_activated" permission="W" pulsed="false" safetyLevel="NORMAL" sviAddress="P26002_B/.system/ALARM_EmgStop_bySoftware_activated" sviExport="false" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+<variable delay="0" initialValue="0" modelClass="SviVariable" name="ALARM_EXHAUST_SUPPLY" permission="W" pulsed="false" safetyLevel="NORMAL" sviAddress="P26002_B/.system/ALARM_EXHAUST_SUPPLY" sviExport="false" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+<variable delay="0" initialValue="0" modelClass="SviVariable" name="ALARM_EXHAUST_TESTING" permission="W" pulsed="false" safetyLevel="NORMAL" sviAddress="P26002_B/.system/ALARM_EXHAUST_TESTING" sviExport="false" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+<variable delay="0" initialValue="0" modelClass="SviVariable" name="ALARM_HC_SUPPLY" permission="W" pulsed="false" safetyLevel="NORMAL" sviAddress="P26002_B/.system/ALARM_HC_SUPPLY" sviExport="false" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+<variable delay="0" initialValue="0" modelClass="SviVariable" name="ALARM_HC_TESTING" permission="W" pulsed="false" safetyLevel="NORMAL" sviAddress="P26002_B/.system/ALARM_HC_TESTING" sviExport="false" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+<variable delay="0" initialValue="0" modelClass="SviVariable" name="ALARM_LEAKAGE_SUPPLY" permission="W" pulsed="false" safetyLevel="NORMAL" sviAddress="P26002_B/.system/ALARM_LEAKAGE_SUPPLY" sviExport="false" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+<variable delay="0" initialValue="0" modelClass="SviVariable" name="ALARM_LEAKAGE_TESTING" permission="W" pulsed="false" safetyLevel="NORMAL" sviAddress="P26002_B/.system/ALARM_LEAKAGE_TESTING" sviExport="false" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+<variable delay="0" initialValue="0" modelClass="SviVariable" name="ALARM_NotAusTaster_1_STFS1" permission="W" pulsed="false" safetyLevel="NORMAL" sviAddress="P26002_B/.system/ALARM_NotAusTaster_1_STFS1" sviExport="false" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+<variable delay="0" initialValue="0" modelClass="SviVariable" name="ALARM_NotAusTaster_1_STFS1_Discrepancy" permission="W" pulsed="false" safetyLevel="NORMAL" sviAddress="P26002_B/.system/ALARM_NotAusTaster_1_STFS1_Discrepancy" sviExport="false" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+<variable delay="0" initialValue="0" modelClass="SviVariable" name="ALARM_QA6_Discrepancy" permission="W" pulsed="false" safetyLevel="NORMAL" sviAddress="P26002_B/.system/ALARM_QA6_Discrepancy" sviExport="false" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+<variable delay="0" initialValue="0" modelClass="SviVariable" name="ALARM_QA7_Discrepancy" permission="W" pulsed="false" safetyLevel="NORMAL" sviAddress="P26002_B/.system/ALARM_QA7_Discrepancy" sviExport="false" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+<variable delay="0" initialValue="0" modelClass="SviVariable" name="ALARM_SLC_NotRunning" permission="W" pulsed="false" safetyLevel="NORMAL" sviAddress="P26002_B/.system/ALARM_SLC_NotRunning" sviExport="false" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+<variable delay="0" initialValue="0" modelClass="SviVariable" name="Req_LockDoors" permission="R" pulsed="false" safetyLevel="NORMAL" sviAddress="P26002_B/.system/Req_LockDoors" sviExport="false" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+<variable delay="0" initialValue="0" modelClass="SviVariable" name="ALARM_DOORS_NOT_LOCKED" permission="W" pulsed="false" safetyLevel="NORMAL" sviAddress="P26002_B/.system/ALARM_DOORS_NOT_LOCKED" sviExport="false" type="BOOL" version="V2.85 Release Branch: SolutionCenter/branches/_RELEASES/Release_2.85"/>
+</folder>
+</module>
+</ModelComposite>
 </VariablesConfiguration>
 </content>
-<checksum memoryRepresentation="UTF-8">0948241a5c50f798ff564b89e4494cef</checksum>
+<checksum memoryRepresentation="UTF-8">e5ace9a83af5d8827953203783bcb579</checksum>
 </xml>

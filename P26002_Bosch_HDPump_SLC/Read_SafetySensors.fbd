@@ -86,10 +86,6 @@
 <bounds height="12" width="123" x="330" y="350"/>
 <variable name="Q" permission="R" type="TIME"/>
 </block>
-<block modelPath="GlobalVariables.vc:GlobalVariables/SVI Variables/P26001_H/.system/ALARM_NotAusTaster_1_STFS1" name="ERROR_NotAusTaster_1_STFS1" path="GlobalVariables.vc:P26001_H/.system/ALARM_NotAusTaster_1_STFS1" safetyLevel="NORMAL" type="Variable" version="0.0.1">
-<bounds height="12" width="199" x="1120" y="450"/>
-<variable name="I" permission="W" type="BOOL"/>
-</block>
 <block modelPath="HWConfig.hc:HWConfig/SLC/EXHAUST_SUPPLY_GS_BP1" name="EXHAUST_SUPPLY_GS_BP12" path="HWConfig.hc:SLC/EXHAUST_SUPPLY_GS_BP1" safetyLevel="SAFE" type="Variable" version="0.0.1">
 <bounds height="12" width="179" x="860" y="670"/>
 <variable name="Q" permission="R" type="BOOL"/>
@@ -106,10 +102,49 @@
 <bounds height="12" width="191" x="850" y="860"/>
 <variable name="Q" permission="R" type="BOOL"/>
 </block>
-<block blockType="at.bachmann.app.dev.safety.component.basic.NOT" name="NOT" type="NOT" version="0.0.0">
-<bounds height="31" width="64" x="1530" y="360"/>
+<block modelPath="GlobalVariables.vc:GlobalVariables/SVI Variables/P26002_B/.system/ALARM_NotAusTaster_1_STFS1" name="ALARM_NotAusTaster_1_STFS1" path="GlobalVariables.vc:P26002_B/.system/ALARM_NotAusTaster_1_STFS1" safetyLevel="NORMAL" type="Variable" version="0.0.1">
+<bounds height="12" width="198" x="1520" y="490"/>
 <variable name="I" permission="W" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/SVI Variables/P26002_B/.system/ALARM_EXHAUST_SUPPLY" name="ALARM_EXHAUST_SUPPLY" path="GlobalVariables.vc:P26002_B/.system/ALARM_EXHAUST_SUPPLY" safetyLevel="NORMAL" type="Variable" version="0.0.1">
+<bounds height="12" width="174" x="1520" y="530"/>
+<variable name="I" permission="W" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/SVI Variables/P26002_B/.system/ALARM_EXHAUST_TESTING" name="ALARM_EXHAUST_TESTING" path="GlobalVariables.vc:P26002_B/.system/ALARM_EXHAUST_TESTING" safetyLevel="NORMAL" type="Variable" version="0.0.1">
+<bounds height="12" width="179" x="1520" y="550"/>
+<variable name="I" permission="W" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/SVI Variables/P26002_B/.system/ALARM_HC_SUPPLY" name="ALARM_HC_SUPPLY" path="GlobalVariables.vc:P26002_B/.system/ALARM_HC_SUPPLY" safetyLevel="NORMAL" type="Variable" version="0.0.1">
+<bounds height="12" width="140" x="1520" y="510"/>
+<variable name="I" permission="W" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/SVI Variables/P26002_B/.system/ALARM_HC_TESTING" name="ALARM_HC_TESTING" path="GlobalVariables.vc:P26002_B/.system/ALARM_HC_TESTING" safetyLevel="NORMAL" type="Variable" version="0.0.1">
+<bounds height="12" width="144" x="1670" y="510"/>
+<variable name="I" permission="W" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/SVI Variables/P26002_B/.system/ALARM_LEAKAGE_SUPPLY" name="ALARM_LEAKAGE_SUPPLY" path="GlobalVariables.vc:P26002_B/.system/ALARM_LEAKAGE_SUPPLY" safetyLevel="NORMAL" type="Variable" version="0.0.1">
+<bounds height="12" width="176" x="1520" y="590"/>
+<variable name="I" permission="W" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/SVI Variables/P26002_B/.system/ALARM_LEAKAGE_TESTING" name="ALARM_LEAKAGE_TESTING" path="GlobalVariables.vc:P26002_B/.system/ALARM_LEAKAGE_TESTING" safetyLevel="NORMAL" type="Variable" version="0.0.1">
+<bounds height="12" width="181" x="1520" y="570"/>
+<variable name="I" permission="W" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/SVI Variables/P26002_B/.reset_EmgStop" name=".reset_EmgStop" path="GlobalVariables.vc:P26002_B/.reset_EmgStop" safetyLevel="NORMAL" type="Variable" version="0.0.1">
+<bounds height="12" width="117" x="60" y="600"/>
 <variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/SVI Variables/P26002_B/.req_EmgStop_bySoftware" name=".req_EmgStop_bySoftware" path="GlobalVariables.vc:P26002_B/.req_EmgStop_bySoftware" safetyLevel="NORMAL" type="Variable" version="0.0.1">
+<bounds height="12" width="170" x="30" y="380"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/SVI Variables/P26002_B/.system/ALARM_EmgStop_bySoftware_activated" name="ALARM_EmgStop_bySoftware_activated" path="GlobalVariables.vc:P26002_B/.system/ALARM_EmgStop_bySoftware_activated" safetyLevel="NORMAL" type="Variable" version="0.0.1">
+<bounds height="12" width="240" x="1520" y="610"/>
+<variable name="I" permission="W" type="BOOL"/>
+</block>
+<block modelPath="GlobalVariables.vc:GlobalVariables/SVI Variables/P26002_B/.system/ALARM_NotAusTaster_1_STFS1_Discrepancy" name="ALARM_NotAusTaster_1_STFS1_Discrepancy" path="GlobalVariables.vc:P26002_B/.system/ALARM_NotAusTaster_1_STFS1_Discrepancy" safetyLevel="NORMAL" type="Variable" version="0.0.1">
+<bounds height="12" width="267" x="690" y="330"/>
+<variable name="I" permission="W" type="BOOL"/>
 </block>
 <block blockType="at.bachmann.app.dev.safety.component.edge.R_TRIG" name="R_TRIG" type="R_TRIG" version="0.0.0">
 <bounds height="31" width="80" x="220" y="580"/>
@@ -138,6 +173,17 @@
 <variable name="Error" permission="R" type="BOOL"/>
 <variable name="DiagCode" permission="R" type="INT"/>
 </block>
+<block blockType="at.bachmann.app.dev.safety.component.basic.NOT" name="NOT2" type="NOT" version="0.0.0">
+<bounds height="31" width="64" x="250" y="360"/>
+<variable name="I" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
+<block blockType="at.bachmann.app.dev.safety.component.basic.RS" name="RS" type="RS" version="0.0.0">
+<bounds height="51" width="57" x="390" y="410"/>
+<variable name="S" permission="W" type="BOOL"/>
+<variable name="R" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
 <block blockType="at.bachmann.app.dev.safety.component.basic.AND16" name="AND16" type="AND16" version="0.0.0">
 <bounds height="331" width="76" x="940" y="50"/>
 <variable name="In0" permission="W" type="BOOL"/>
@@ -164,7 +210,7 @@
 <variable name="Q" permission="R" type="BOOL"/>
 </block>
 <block blockType="at.bachmann.app.dev.safety.component.time.TON" name="TON2" type="TON" version="0.0.0">
-<bounds height="51" width="64" x="1140" y="190"/>
+<bounds height="51" width="64" x="1140" y="180"/>
 <variable name="IN" permission="W" type="BOOL"/>
 <variable name="PT" permission="W" type="TIME"/>
 <variable name="Q" permission="R" type="BOOL"/>
@@ -270,6 +316,11 @@
 <variable name="In15" permission="W" type="BOOL"/>
 <variable name="Q" permission="R" type="BOOL"/>
 </block>
+<block blockType="at.bachmann.app.dev.safety.component.basic.NOT" name="NOT" type="NOT" version="0.0.0">
+<bounds height="31" width="64" x="1530" y="360"/>
+<variable name="I" permission="W" type="BOOL"/>
+<variable name="Q" permission="R" type="BOOL"/>
+</block>
 <block blockType="at.bachmann.app.dev.safety.component.basic.AND4" name="AND4" type="AND4" version="0.0.0">
 <bounds height="91" width="70" x="1510" y="140"/>
 <variable name="In0" permission="W" type="BOOL"/>
@@ -304,6 +355,10 @@
 <connection name="connection6">
 <from modelPath="P26002_Bosch_HDPump_SLC/Reset_Emergency_Stop/Q/PinPort" path="Reset_Emergency_Stop/Q"/>
 <to modelPath="P26002_Bosch_HDPump_SLC/RS72222/R/PinPort" path="RS72222/R"/>
+</connection>
+<connection name="connection7">
+<from modelPath="P26002_Bosch_HDPump_SLC/Reset_Emergency_Stop/Q/PinPort" path="Reset_Emergency_Stop/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/RS/R/PinPort" path="RS/R"/>
 </connection>
 <connection name="connection">
 <from modelPath="P26002_Bosch_HDPump_SLC/AlwaysTrue/Q/PinPort" path="AlwaysTrue/Q"/>
@@ -340,30 +395,6 @@
 <connection name="connection">
 <from modelPath="P26002_Bosch_HDPump_SLC/EXHAUST_TESTING_GS_BP1/Q/PinPort" path="EXHAUST_TESTING_GS_BP1/Q"/>
 <to modelPath="P26002_Bosch_HDPump_SLC/AND16/In2/PinPort" path="AND16/In2"/>
-</connection>
-<connection name="connection">
-<from modelPath="P26002_Bosch_HDPump_SLC/R_TRIG/Q/PinPort" path="R_TRIG/Q"/>
-<to modelPath="P26002_Bosch_HDPump_SLC/Reset_Emergency_Stop/I/PinPort" path="Reset_Emergency_Stop/I"/>
-</connection>
-<connection name="connection">
-<from modelPath="P26002_Bosch_HDPump_SLC/SF_EmergencyStop/S_EStopOut/PinPort" path="SF_EmergencyStop/S_EStopOut"/>
-<to modelPath="P26002_Bosch_HDPump_SLC/AND4/In0/PinPort" path="AND4/In0"/>
-</connection>
-<connection name="connection">
-<from modelPath="P26002_Bosch_HDPump_SLC/AND4/Q/PinPort" path="AND4/Q"/>
-<to modelPath="P26002_Bosch_HDPump_SLC/REQ_CONTACTORS/I/PinPort" path="REQ_CONTACTORS/I"/>
-</connection>
-<connection name="connection">
-<from modelPath="P26002_Bosch_HDPump_SLC/AND16/Q/PinPort" path="AND16/Q"/>
-<to modelPath="P26002_Bosch_HDPump_SLC/SF_EmergencyStop/S_EStopIn/PinPort" path="SF_EmergencyStop/S_EStopIn"/>
-</connection>
-<connection name="connection">
-<from modelPath="P26002_Bosch_HDPump_SLC/SF_Equivalent/S_EquivalentOut/PinPort" path="SF_Equivalent/S_EquivalentOut"/>
-<to modelPath="P26002_Bosch_HDPump_SLC/AND16/In5/PinPort" path="AND16/In5"/>
-</connection>
-<connection name="connection2">
-<from modelPath="P26002_Bosch_HDPump_SLC/SF_Equivalent/S_EquivalentOut/PinPort" path="SF_Equivalent/S_EquivalentOut"/>
-<to modelPath="P26002_Bosch_HDPump_SLC/NOT32/I/PinPort" path="NOT32/I"/>
 </connection>
 <connection name="connection">
 <from modelPath="P26002_Bosch_HDPump_SLC/AlwaysTrue2/Q/PinPort" path="AlwaysTrue2/Q"/>
@@ -406,6 +437,46 @@
 <to modelPath="P26002_Bosch_HDPump_SLC/TON/PT/PinPort" path="TON/PT"/>
 </connection>
 <connection name="connection">
+<from modelPath="P26002_Bosch_HDPump_SLC/EXHAUST_SUPPLY_GS_BP12/Q/PinPort" path="EXHAUST_SUPPLY_GS_BP12/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/NOT322/I/PinPort" path="NOT322/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="P26002_Bosch_HDPump_SLC/EXHAUST_TESTING_GS_BP12/Q/PinPort" path="EXHAUST_TESTING_GS_BP12/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/NOT3222/I/PinPort" path="NOT3222/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="P26002_Bosch_HDPump_SLC/LECKAGE_TESTING_ST_KE52/Q/PinPort" path="LECKAGE_TESTING_ST_KE52/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/NOT3223/I/PinPort" path="NOT3223/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="P26002_Bosch_HDPump_SLC/LECKAGE_SUPPLY_ST_KE62/Q/PinPort" path="LECKAGE_SUPPLY_ST_KE62/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/NOT32222/I/PinPort" path="NOT32222/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="P26002_Bosch_HDPump_SLC/.reset_EmgStop/Q/PinPort" path=".reset_EmgStop/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/R_TRIG/I/PinPort" path="R_TRIG/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="P26002_Bosch_HDPump_SLC/.req_EmgStop_bySoftware/Q/PinPort" path=".req_EmgStop_bySoftware/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/NOT2/I/PinPort" path="NOT2/I"/>
+</connection>
+<connection name="connection2">
+<from modelPath="P26002_Bosch_HDPump_SLC/.req_EmgStop_bySoftware/Q/PinPort" path=".req_EmgStop_bySoftware/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/RS/S/PinPort" path="RS/S"/>
+</connection>
+<connection name="connection">
+<from modelPath="P26002_Bosch_HDPump_SLC/R_TRIG/Q/PinPort" path="R_TRIG/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/Reset_Emergency_Stop/I/PinPort" path="Reset_Emergency_Stop/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="P26002_Bosch_HDPump_SLC/SF_Equivalent/S_EquivalentOut/PinPort" path="SF_Equivalent/S_EquivalentOut"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/AND16/In5/PinPort" path="AND16/In5"/>
+</connection>
+<connection name="connection2">
+<from modelPath="P26002_Bosch_HDPump_SLC/SF_Equivalent/S_EquivalentOut/PinPort" path="SF_Equivalent/S_EquivalentOut"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/NOT32/I/PinPort" path="NOT32/I"/>
+</connection>
+<connection name="connection">
 <from modelPath="P26002_Bosch_HDPump_SLC/SF_Equivalent2/S_EquivalentOut/PinPort" path="SF_Equivalent2/S_EquivalentOut"/>
 <to modelPath="P26002_Bosch_HDPump_SLC/AND16/In12/PinPort" path="AND16/In12"/>
 </connection>
@@ -414,28 +485,24 @@
 <to modelPath="P26002_Bosch_HDPump_SLC/NOT3/I/PinPort" path="NOT3/I"/>
 </connection>
 <connection name="connection">
-<from modelPath="P26002_Bosch_HDPump_SLC/NOT3/Q/PinPort" path="NOT3/Q"/>
-<to modelPath="P26002_Bosch_HDPump_SLC/TON/IN/PinPort" path="TON/IN"/>
+<from modelPath="P26002_Bosch_HDPump_SLC/SF_Equivalent2/Error/PinPort" path="SF_Equivalent2/Error"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/ALARM_NotAusTaster_1_STFS1_Discrepancy/I/PinPort" path="ALARM_NotAusTaster_1_STFS1_Discrepancy/I"/>
 </connection>
 <connection name="connection">
-<from modelPath="P26002_Bosch_HDPump_SLC/TON/Q/PinPort" path="TON/Q"/>
-<to modelPath="P26002_Bosch_HDPump_SLC/RS7/S/PinPort" path="RS7/S"/>
+<from modelPath="P26002_Bosch_HDPump_SLC/NOT2/Q/PinPort" path="NOT2/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/AND16/In15/PinPort" path="AND16/In15"/>
 </connection>
 <connection name="connection">
-<from modelPath="P26002_Bosch_HDPump_SLC/RS7/Q/PinPort" path="RS7/Q"/>
-<to modelPath="P26002_Bosch_HDPump_SLC/ERROR_NotAusTaster_1_STFS1/I/PinPort" path="ERROR_NotAusTaster_1_STFS1/I"/>
+<from modelPath="P26002_Bosch_HDPump_SLC/RS/Q/PinPort" path="RS/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/OR16/In6/PinPort" path="OR16/In6"/>
 </connection>
 <connection name="connection2">
-<from modelPath="P26002_Bosch_HDPump_SLC/RS7/Q/PinPort" path="RS7/Q"/>
-<to modelPath="P26002_Bosch_HDPump_SLC/OR16/In0/PinPort" path="OR16/In0"/>
+<from modelPath="P26002_Bosch_HDPump_SLC/RS/Q/PinPort" path="RS/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/ALARM_EmgStop_bySoftware_activated/I/PinPort" path="ALARM_EmgStop_bySoftware_activated/I"/>
 </connection>
 <connection name="connection">
-<from modelPath="P26002_Bosch_HDPump_SLC/OR16/Q/PinPort" path="OR16/Q"/>
-<to modelPath="P26002_Bosch_HDPump_SLC/NOT/I/PinPort" path="NOT/I"/>
-</connection>
-<connection name="connection">
-<from modelPath="P26002_Bosch_HDPump_SLC/NOT/Q/PinPort" path="NOT/Q"/>
-<to modelPath="P26002_Bosch_HDPump_SLC/AND4/In1/PinPort" path="AND4/In1"/>
+<from modelPath="P26002_Bosch_HDPump_SLC/AND16/Q/PinPort" path="AND16/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/SF_EmergencyStop/S_EStopIn/PinPort" path="SF_EmergencyStop/S_EStopIn"/>
 </connection>
 <connection name="connection">
 <from modelPath="P26002_Bosch_HDPump_SLC/NOT32/Q/PinPort" path="NOT32/Q"/>
@@ -449,6 +516,30 @@
 <from modelPath="P26002_Bosch_HDPump_SLC/RS72/Q/PinPort" path="RS72/Q"/>
 <to modelPath="P26002_Bosch_HDPump_SLC/OR16/In1/PinPort" path="OR16/In1"/>
 </connection>
+<connection name="connection2">
+<from modelPath="P26002_Bosch_HDPump_SLC/RS72/Q/PinPort" path="RS72/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/ALARM_HC_SUPPLY/I/PinPort" path="ALARM_HC_SUPPLY/I"/>
+</connection>
+<connection name="connection3">
+<from modelPath="P26002_Bosch_HDPump_SLC/RS72/Q/PinPort" path="RS72/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/ALARM_HC_TESTING/I/PinPort" path="ALARM_HC_TESTING/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="P26002_Bosch_HDPump_SLC/NOT3/Q/PinPort" path="NOT3/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/TON/IN/PinPort" path="TON/IN"/>
+</connection>
+<connection name="connection">
+<from modelPath="P26002_Bosch_HDPump_SLC/TON/Q/PinPort" path="TON/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/RS7/S/PinPort" path="RS7/S"/>
+</connection>
+<connection name="connection2">
+<from modelPath="P26002_Bosch_HDPump_SLC/RS7/Q/PinPort" path="RS7/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/OR16/In0/PinPort" path="OR16/In0"/>
+</connection>
+<connection name="connection">
+<from modelPath="P26002_Bosch_HDPump_SLC/RS7/Q/PinPort" path="RS7/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/ALARM_NotAusTaster_1_STFS1/I/PinPort" path="ALARM_NotAusTaster_1_STFS1/I"/>
+</connection>
 <connection name="connection">
 <from modelPath="P26002_Bosch_HDPump_SLC/NOT322/Q/PinPort" path="NOT322/Q"/>
 <to modelPath="P26002_Bosch_HDPump_SLC/RS722/S/PinPort" path="RS722/S"/>
@@ -457,13 +548,9 @@
 <from modelPath="P26002_Bosch_HDPump_SLC/RS722/Q/PinPort" path="RS722/Q"/>
 <to modelPath="P26002_Bosch_HDPump_SLC/OR16/In2/PinPort" path="OR16/In2"/>
 </connection>
-<connection name="connection">
-<from modelPath="P26002_Bosch_HDPump_SLC/EXHAUST_SUPPLY_GS_BP12/Q/PinPort" path="EXHAUST_SUPPLY_GS_BP12/Q"/>
-<to modelPath="P26002_Bosch_HDPump_SLC/NOT322/I/PinPort" path="NOT322/I"/>
-</connection>
-<connection name="connection">
-<from modelPath="P26002_Bosch_HDPump_SLC/EXHAUST_TESTING_GS_BP12/Q/PinPort" path="EXHAUST_TESTING_GS_BP12/Q"/>
-<to modelPath="P26002_Bosch_HDPump_SLC/NOT3222/I/PinPort" path="NOT3222/I"/>
+<connection name="connection2">
+<from modelPath="P26002_Bosch_HDPump_SLC/RS722/Q/PinPort" path="RS722/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/ALARM_EXHAUST_SUPPLY/I/PinPort" path="ALARM_EXHAUST_SUPPLY/I"/>
 </connection>
 <connection name="connection">
 <from modelPath="P26002_Bosch_HDPump_SLC/NOT3222/Q/PinPort" path="NOT3222/Q"/>
@@ -473,19 +560,19 @@
 <from modelPath="P26002_Bosch_HDPump_SLC/RS7222/Q/PinPort" path="RS7222/Q"/>
 <to modelPath="P26002_Bosch_HDPump_SLC/OR16/In3/PinPort" path="OR16/In3"/>
 </connection>
-<connection name="connection">
-<from modelPath="P26002_Bosch_HDPump_SLC/LECKAGE_TESTING_ST_KE52/Q/PinPort" path="LECKAGE_TESTING_ST_KE52/Q"/>
-<to modelPath="P26002_Bosch_HDPump_SLC/NOT3223/I/PinPort" path="NOT3223/I"/>
-</connection>
-<connection name="connection">
-<from modelPath="P26002_Bosch_HDPump_SLC/LECKAGE_SUPPLY_ST_KE62/Q/PinPort" path="LECKAGE_SUPPLY_ST_KE62/Q"/>
-<to modelPath="P26002_Bosch_HDPump_SLC/NOT32222/I/PinPort" path="NOT32222/I"/>
+<connection name="connection2">
+<from modelPath="P26002_Bosch_HDPump_SLC/RS7222/Q/PinPort" path="RS7222/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/ALARM_EXHAUST_TESTING/I/PinPort" path="ALARM_EXHAUST_TESTING/I"/>
 </connection>
 <connection name="connection">
 <from modelPath="P26002_Bosch_HDPump_SLC/NOT3223/Q/PinPort" path="NOT3223/Q"/>
 <to modelPath="P26002_Bosch_HDPump_SLC/RS7223/S/PinPort" path="RS7223/S"/>
 </connection>
 <connection name="connection">
+<from modelPath="P26002_Bosch_HDPump_SLC/RS7223/Q/PinPort" path="RS7223/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/ALARM_LEAKAGE_TESTING/I/PinPort" path="ALARM_LEAKAGE_TESTING/I"/>
+</connection>
+<connection name="connection2">
 <from modelPath="P26002_Bosch_HDPump_SLC/RS7223/Q/PinPort" path="RS7223/Q"/>
 <to modelPath="P26002_Bosch_HDPump_SLC/OR16/In4/PinPort" path="OR16/In4"/>
 </connection>
@@ -497,8 +584,28 @@
 <from modelPath="P26002_Bosch_HDPump_SLC/RS72222/Q/PinPort" path="RS72222/Q"/>
 <to modelPath="P26002_Bosch_HDPump_SLC/OR16/In5/PinPort" path="OR16/In5"/>
 </connection>
+<connection name="connection2">
+<from modelPath="P26002_Bosch_HDPump_SLC/RS72222/Q/PinPort" path="RS72222/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/ALARM_LEAKAGE_SUPPLY/I/PinPort" path="ALARM_LEAKAGE_SUPPLY/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="P26002_Bosch_HDPump_SLC/SF_EmergencyStop/S_EStopOut/PinPort" path="SF_EmergencyStop/S_EStopOut"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/AND4/In0/PinPort" path="AND4/In0"/>
+</connection>
+<connection name="connection">
+<from modelPath="P26002_Bosch_HDPump_SLC/OR16/Q/PinPort" path="OR16/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/NOT/I/PinPort" path="NOT/I"/>
+</connection>
+<connection name="connection">
+<from modelPath="P26002_Bosch_HDPump_SLC/NOT/Q/PinPort" path="NOT/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/AND4/In1/PinPort" path="AND4/In1"/>
+</connection>
+<connection name="connection">
+<from modelPath="P26002_Bosch_HDPump_SLC/AND4/Q/PinPort" path="AND4/Q"/>
+<to modelPath="P26002_Bosch_HDPump_SLC/REQ_CONTACTORS/I/PinPort" path="REQ_CONTACTORS/I"/>
+</connection>
 </connections>
 </FBDiagram>
 </content>
-<checksum memoryRepresentation="UTF-8">86972d491db33910bffa3d63fe0e1298</checksum>
+<checksum memoryRepresentation="UTF-8">7da19726fa7c80fab7e54edf0c184811</checksum>
 </xml>

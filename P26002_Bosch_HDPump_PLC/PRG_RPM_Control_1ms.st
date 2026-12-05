@@ -21,6 +21,7 @@ VAR
     fbArrayPlayer       : FB_ArrayProfile;
     fbDrive             : FB_ProfibusDrive;
     fbSEW_DP            : FB_SEW_Moviaxis_DP;
+    fbFreeTrigPulse     : TP;
 
     (* --- Interne Signale --- *)
     fCurrentRpm         : REAL;
@@ -28,6 +29,11 @@ VAR
     fActualRpmNW        : REAL;
     bLapSignal          : BOOL;
     bLapTriggerOut      : BOOL;
+    tPulseLen           : TIME := T#50ms;
+    nFreeTrigCnt        : UDINT := 0;
+    bSeqActiveOld       : BOOL := FALSE;
+    bFreeTrigReqOld     : BOOL := FALSE;
+    bFreeTrigRising     : BOOL := FALSE;
     bDriveReadyOut      : BOOL;
     bDriveErrorOut      : BOOL;
 
@@ -47,8 +53,9 @@ VAR
     i_SEW_DiagInfo      : WORD := 16#0000; (* PE 4: Diagnose / Fehlercode *)
 END_VAR
 
-(* 0. PROFINET Rohdaten von Umrichter einlesen und decodieren *)
-fbSEW_DP.RawDataIn := PN_1_4_Input_byte;
+(* 0. CAN-Rohdaten von SEW Umrichter (ID 16#004, Little-Endian) einlesen und decodieren *)
+fbSEW_DP.bSwapBytes := TRUE; (* SEW CAN verwendet Little-Endian *)
+fbSEW_DP.RawDataIn  := CAN_IF.aSEW_RxData;
 fbSEW_DP.ACT_Read;
 i_SEW_StatusWord    := fbSEW_DP.nStatusWord;
 i_SEW_ActualSpeed   := fbSEW_DP.nActualSpeed;
@@ -85,14 +92,20 @@ CASE Drive_IF.Cmd.eProfileType OF
         );
 END_CASE;
 
-(* 2. Sequenz-Controller *)
+(* 2. Sequenz-Controller & Trigger-Pulslaenge *)
+IF Drive_IF.Cmd.tLapPulseDuration > T#0s THEN
+    tPulseLen := Drive_IF.Cmd.tLapPulseDuration;
+ELSE
+    tPulseLen := T#50ms;
+END_IF;
+
 fbSeq(
     bStart              := Drive_IF.Cmd.bStartSequence,
     bStop               := Drive_IF.Cmd.bStopSequence,
     eEndMode            := Drive_IF.Cmd.stProfileConfig.eEndMode,
     nTargetLaps         := Drive_IF.Cmd.stProfileConfig.nLaps,
     tTargetDuration     := Drive_IF.Cmd.stProfileConfig.tDuration,
-    tLapPulseDuration   := T#50ms,
+    tLapPulseDuration   := tPulseLen,
     bLapFinishedSignal  := bLapSignal,
     tCycleTime          := T#1ms,
     bSequenceActive     => Drive_IF.Status.bSequenceActive,
@@ -100,6 +113,23 @@ fbSeq(
     nCompletedLaps      => Drive_IF.Status.nCompletedLaps,
     tElapsedTime        => Drive_IF.Status.tElapsedTime
 );
+
+(* 2.1 Free-Trigger (1-ms-Genauigkeit: Reset bei Sequenzstart, Flanke -> Counter +1 & Puls auf %QX4.7) *)
+IF Drive_IF.Status.bSequenceActive AND NOT bSeqActiveOld THEN
+    nFreeTrigCnt := 0;
+END_IF;
+bSeqActiveOld := Drive_IF.Status.bSequenceActive;
+
+bFreeTrigRising := Drive_IF.Cmd.bFreeTriggerReq AND NOT bFreeTrigReqOld;
+bFreeTrigReqOld := Drive_IF.Cmd.bFreeTriggerReq;
+IF bFreeTrigRising THEN
+    nFreeTrigCnt := nFreeTrigCnt + 1;
+END_IF;
+fbFreeTrigPulse(IN := bFreeTrigRising, PT := tPulseLen);
+
+(* 2.2 Hardware-Triggerausgaenge DIO216 (Slot 4) *)
+%QX4.6 := bLapTriggerOut;
+%QX4.7 := fbFreeTrigPulse.Q;
 
 (* 3. Sollwert-Umschaltung für Frequenzumrichter *)
 IF NOT Drive_IF.Cmd.bEnable THEN
@@ -140,28 +170,34 @@ fbDrive(
     bDriveError         => bDriveErrorOut
 );
 
-(* 4.1 Sollwerte in PROFINET Ausgangs-Rohdaten encodieren *)
+(* 4.1 Sollwerte in CAN Ausgangs-Rohdaten (ID 16#003, Little-Endian) encodieren *)
+fbSEW_DP.bSwapBytes     := TRUE;
 fbSEW_DP.nActionCode    := q_SEW_Action;
 fbSEW_DP.nSpeedSetpoint := q_SEW_SpeedSetpoint;
 fbSEW_DP.nRampAccel     := q_SEW_Accel;
 fbSEW_DP.nRuck          := q_SEW_Ruck;
 fbSEW_DP.ACT_Write;
-PN_1_4_Output_byte          := fbSEW_DP.RawDataOut;
+CAN_IF.aSEW_TxData      := fbSEW_DP.RawDataOut;
 
 (* 5. Rückmeldungen in Drive_IF.Status schreiben *)
 Drive_IF.Status.bDriveReady       := bDriveReadyOut;
 Drive_IF.Status.bDriveError       := bDriveErrorOut;
 Drive_IF.Status.bLapTrigger       := bLapTriggerOut;
+Drive_IF.Status.bFreeTrigger      := fbFreeTrigPulse.Q;
+Drive_IF.Status.nFreeTriggerCount := nFreeTrigCnt;
 Drive_IF.Status.fCurrentRpm       := fCurrentRpm;
 Drive_IF.Status.fTargetRpm        := fTargetRpm;
 Drive_IF.Status.rActualRpmNW      := fActualRpmNW;
 Drive_IF.Status.rActualRpmMotor   := fbDrive.rActualRpmMotor;
 Drive_IF.Status.rActualCurrent    := INT_TO_REAL(fbDrive.i_nActualCurrent);
+Drive_IF.Status.iStatusWord       := i_SEW_StatusWord;
+Drive_IF.Status.iDiagInfo         := i_SEW_DiagInfo;
 
 (* 6. Direkte Übergabe an CAN-Interface (10 ms Task) *)
 CAN_IF.Tx.rSet_RPM                := fTargetRpm;
 CAN_IF.Tx.rActual_RPM             := fActualRpmNW;
 CAN_IF.Tx.bValid_RPM              := bDriveReadyOut AND NOT bDriveErrorOut;
 CAN_IF.Tx.nCounter_LAP            := UDINT_TO_USINT(Drive_IF.Status.nCompletedLaps MOD 256);
+CAN_IF.Tx.nCounter_FREE_TRIGGER   := UDINT_TO_USINT(nFreeTrigCnt MOD 256);
 
 END_PROGRAM

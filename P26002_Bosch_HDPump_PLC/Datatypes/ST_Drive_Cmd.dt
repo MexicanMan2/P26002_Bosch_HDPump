@@ -11,5 +11,7 @@ TYPE ST_Drive_Cmd :
 		eProfileType      : E_ProfileType := PROFILE_TRIANGLE;
 		stProfileConfig   : ST_ProfileConfig;    (* Profilparameter *)
 		bProfileReady     : BOOL := FALSE;       (* Handshake: Neues Profil ist bereit *)
+		tLapPulseDuration : TIME := T#50ms;      (* Einstellbare Pulslaenge fuer Lap- & Free-Trigger *)
+		bFreeTriggerReq   : BOOL := FALSE;       (* Flankenanforderung Free-Trigger (%QX4.7) *)
 	END_STRUCT
 END_TYPE

@@ -15,20 +15,29 @@ TYPE UserOutput :
 		op_state : state_op_manager; (* Aktueller Zustand von FB_AutomaticOperation *)
 		op_busy  : BOOL := FALSE;    (* Automatik laeuft *)
 		op_done  : BOOL := FALSE;    (* Automatik-Sequenz abgeschlossen *)
-		op_error : BOOL := FALSE;    (* Automatik im Fehlerzustand *)
+		op_err	 : BOOL := FALSE;    (* Automatik im Fehlerzustand *)
 
-		nActualLaps: UDINT;
-		tActualTime: TIME;
+		nActualLaps       : UDINT;
+		nFreeTriggerCount : UDINT := 0; (* Zaehler ausgeloeste Free-Trigger (%QX4.7 & CAN 0x750 Byte 2) *)
+		tActualTime       : TIME;
 
 		(* Gespiegelte Geraete- & Messwertstrukturen (Read-Only fuer HMI/OPC UA) *)
-		OilConditioning    : OilConditioning;
-		FuelSupply         : FuelSupply;
-		Thermostat         : Thermostat;
-		FuelTank           : FuelTank;
-		DriveStatus        : ST_Drive_Status;
-		MASS6001           : ST_MASS6000_Output;
-		MASS6002           : ST_MASS6000_Output;
-		rMASS6000_Diff_pct : REAL := 0.0; (* Prozentuale Abweichung MASS6001 vs. MASS6002 [%] *)
-		
+		OilConditioningState : OilConditioning;
+		FuelSupplyState      : FuelSupply;
+		ThermostatState      : Thermostat;
+		FuelTankState        : FuelTank;
+		DriveStatus          : ST_Drive_Status;
+		MASS6001             : ST_MASS6000_Output;
+		MASS6002             : ST_MASS6000_Output;
+		rMASS6000_Diff_pct   : REAL := 0.0; (* Prozentuale Abweichung MASS6001 vs. MASS6002 [%] *)
+
+		(* Zusatzsensoren (GIO212 Kanal 5, 8, 9, 10, 11, 12) *)
+		TorqueState            : Sensor; (* Drehmoment [Nm] *)
+		DiffPress_SupplyState  : Sensor; (* Differenzdruck Supply [Pa] *)
+		DiffPress_TestingState : Sensor; (* Differenzdruck Testing [Pa] *)
+		T_HDPoutState          : Sensor; (* Temperatur T_HDPout [°C] *)
+		T_RailAState           : Sensor; (* Temperatur T_RailA [°C] *)
+		T_RailBState           : Sensor; (* Temperatur T_RailB [°C] *)
+		ECU_CAN 			 : ST_CAN_Rx;
 	END_STRUCT
 END_TYPE

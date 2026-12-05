@@ -2,16 +2,23 @@ TYPE UserSettings :
 	STRUCT
 		tLapPulseLen        : TIME              := T#50ms;
 		SupplyFuelPumpPIDsettings:  ARRAY [1..3] OF REAL;
+		OilConditioningPIDsettings: ARRAY [1..3] OF REAL;
 		SupplyFuelPump_pressure_tolerance: REAL := 0.5; (* bar *)
 		SupplyFuelPump_temperature_tolerance: REAL := 1.0; (* °C *)
 		OilConditioning_pressure_tolerance: REAL := 0.5; (* bar *)
 		OilConditioning_temperature_tolerance: REAL := 2.0; (* °C *)
+
+		OilConditioning_max_pressure    : REAL := 10.0; (* Sicherheitsgrenze Oeldruck [bar] *)
+		OilConditioning_max_temperature : REAL := 90.0; (* Sicherheitsgrenze Oeltemperatur [°C] *)
+		FuelSupply_max_pressure         : REAL := 10.0; (* Sicherheitsgrenze Kraftstoffdruck [bar] *)
+		FuelTank_min_limit              : REAL := 0.0;  (* Tank Leer-Grenzwert [%] *)
+		FuelTank_max_limit              : REAL := 100.0; (* Tank Voll-Grenzwert [%] *)
 		
 		coldStart_oil_pressure: REAL := 1.8; (* bar *)
-		coldStart_oil_min_tempterature: REAL := 50; (* °C *)
-		coldStart_fuelsupply_pressure: REAL := 2; (* bar *)
-		coldStart_fuelsupply_min_tempterature: REAL := 50; (* °C *)
-		coldStart_RPM: REAL := 2000; 
+		coldStart_oil_min_tempterature: REAL := 50.0; (* °C *)
+		coldStart_fuelsupply_pressure: REAL := 2.0; (* bar *)
+		coldStart_fuelsupply_min_tempterature: REAL := 60.0; (* °C *)
+		coldStart_RPM: REAL := 2000.0; 
 		
 		normalOperation_oil_pressure: REAL := 2.5;(* bar *)
 		normalOperation_fuelsupply_pressure: REAL := 6.0;(* bar *)
@@ -21,5 +28,7 @@ TYPE UserSettings :
 
 		Thermostat_fan_on_offset       : REAL := 3.0; (* Externer Luefter EIN ab Sollwert + Offset [°C] *)
 		Thermostat_fan_off_offset      : REAL := 1.0; (* Externer Luefter AUS ab Sollwert + Offset [°C] *)
+
+		Drive_DirectionReverse         : BOOL := FALSE; (* SEW Drehrichtung Automatik: FALSE = Code 20 (Links), TRUE = Code 12 (Rechts) *)
 	END_STRUCT
 END_TYPE

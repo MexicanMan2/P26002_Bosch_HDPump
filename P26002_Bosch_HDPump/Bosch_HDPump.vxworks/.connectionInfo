@@ -1,5 +1,5 @@
 device name = "Bosch_HDPump" {
-	address = "192.168.178.233";
+	address = "10.10.0.21";
 	port = 80;
 	timeout = 3;
 	rfs = true;

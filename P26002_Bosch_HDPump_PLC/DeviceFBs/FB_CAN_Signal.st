@@ -18,6 +18,7 @@ VAR_INPUT
     StartBit    : UINT  := 0;       (* Start-Bit im CAN-Frame (0..63, LSB bei Little Endian) *)
     BitLength   : UINT  := 16;      (* Länge des Signals in Bits (1..32) *)
     IsSigned    : BOOL  := FALSE;   (* FALSE: Unsigned, TRUE: Signed *)
+    IsBigEndian : BOOL  := FALSE;   (* FALSE: Little-Endian / Intel, TRUE: Big-Endian / Motorola *)
     Factor      : REAL  := 1.0;     (* Skalierungsfaktor: PhysValue = Raw * Factor + Offset *)
     Offset      : REAL  := 0.0;     (* Skalierungs-Offset *)
     bWrite      : BOOL  := FALSE;   (* FALSE = Lesen (Decode), TRUE = Schreiben (Encode) *)
@@ -50,12 +51,15 @@ VAR
     targetByte  : UINT;
     targetBit   : UINT;
     bitVal      : BOOL;
+    motoByte    : INT;
+    motoBit     : INT;
 END_VAR
 
 (* ============================================================================ *)
 (* 1. Plausibilitätsprüfung der Signal-Parameter                                *)
 (* ============================================================================ *)
-IF (BitLength = 0) OR (BitLength > 32) OR ((StartBit + BitLength) > 64) THEN
+IF (BitLength = 0) OR (BitLength > 32) OR (StartBit > 63)
+   OR ((NOT IsBigEndian OR ((StartBit MOD 8) = 0)) AND ((StartBit + BitLength) > 64)) THEN
     Error := TRUE;
     Valid := FALSE;
     RETURN;
@@ -95,22 +99,60 @@ IF bWrite THEN
         Data[startByte] := DWORD_TO_BYTE(dwRawWrite AND 16#FF);
 
     ELSIF (bitOffset = 0) AND (BitLength = 16) THEN
-        Data[startByte]     := DWORD_TO_BYTE(dwRawWrite AND 16#FF);
-        Data[startByte + 1] := DWORD_TO_BYTE(SHR(dwRawWrite, 8) AND 16#FF);
+        IF IsBigEndian THEN
+            Data[startByte]     := DWORD_TO_BYTE(SHR(dwRawWrite, 8) AND 16#FF);
+            Data[startByte + 1] := DWORD_TO_BYTE(dwRawWrite AND 16#FF);
+        ELSE
+            Data[startByte]     := DWORD_TO_BYTE(dwRawWrite AND 16#FF);
+            Data[startByte + 1] := DWORD_TO_BYTE(SHR(dwRawWrite, 8) AND 16#FF);
+        END_IF;
 
     ELSIF (bitOffset = 0) AND (BitLength = 24) THEN
-        Data[startByte]     := DWORD_TO_BYTE(dwRawWrite AND 16#FF);
-        Data[startByte + 1] := DWORD_TO_BYTE(SHR(dwRawWrite, 8) AND 16#FF);
-        Data[startByte + 2] := DWORD_TO_BYTE(SHR(dwRawWrite, 16) AND 16#FF);
+        IF IsBigEndian THEN
+            Data[startByte]     := DWORD_TO_BYTE(SHR(dwRawWrite, 16) AND 16#FF);
+            Data[startByte + 1] := DWORD_TO_BYTE(SHR(dwRawWrite, 8) AND 16#FF);
+            Data[startByte + 2] := DWORD_TO_BYTE(dwRawWrite AND 16#FF);
+        ELSE
+            Data[startByte]     := DWORD_TO_BYTE(dwRawWrite AND 16#FF);
+            Data[startByte + 1] := DWORD_TO_BYTE(SHR(dwRawWrite, 8) AND 16#FF);
+            Data[startByte + 2] := DWORD_TO_BYTE(SHR(dwRawWrite, 16) AND 16#FF);
+        END_IF;
 
     ELSIF (bitOffset = 0) AND (BitLength = 32) THEN
-        Data[startByte]     := DWORD_TO_BYTE(dwRawWrite AND 16#FF);
-        Data[startByte + 1] := DWORD_TO_BYTE(SHR(dwRawWrite, 8) AND 16#FF);
-        Data[startByte + 2] := DWORD_TO_BYTE(SHR(dwRawWrite, 16) AND 16#FF);
-        Data[startByte + 3] := DWORD_TO_BYTE(SHR(dwRawWrite, 24) AND 16#FF);
+        IF IsBigEndian THEN
+            Data[startByte]     := DWORD_TO_BYTE(SHR(dwRawWrite, 24) AND 16#FF);
+            Data[startByte + 1] := DWORD_TO_BYTE(SHR(dwRawWrite, 16) AND 16#FF);
+            Data[startByte + 2] := DWORD_TO_BYTE(SHR(dwRawWrite, 8) AND 16#FF);
+            Data[startByte + 3] := DWORD_TO_BYTE(dwRawWrite AND 16#FF);
+        ELSE
+            Data[startByte]     := DWORD_TO_BYTE(dwRawWrite AND 16#FF);
+            Data[startByte + 1] := DWORD_TO_BYTE(SHR(dwRawWrite, 8) AND 16#FF);
+            Data[startByte + 2] := DWORD_TO_BYTE(SHR(dwRawWrite, 16) AND 16#FF);
+            Data[startByte + 3] := DWORD_TO_BYTE(SHR(dwRawWrite, 24) AND 16#FF);
+        END_IF;
+
+    ELSIF IsBigEndian THEN
+        (* Universeller Motorola/Big-Endian Pfad (DBC Sawtooth: StartBit = MSB) *)
+        motoByte := UINT_TO_INT(startByte);
+        motoBit  := UINT_TO_INT(bitOffset);
+        FOR b := 0 TO (BitLength - 1) DO
+            bitVal := (SHR(dwRawWrite, (BitLength - 1) - b) AND 16#1) <> 16#0;
+            IF (motoByte >= 0) AND (motoByte <= 7) THEN
+                IF bitVal THEN
+                    Data[motoByte] := Data[motoByte] OR DWORD_TO_BYTE(SHL(DWORD#16#1, INT_TO_UINT(motoBit)));
+                ELSE
+                    Data[motoByte] := Data[motoByte] AND NOT DWORD_TO_BYTE(SHL(DWORD#16#1, INT_TO_UINT(motoBit)));
+                END_IF;
+            END_IF;
+            motoBit := motoBit - 1;
+            IF motoBit < 0 THEN
+                motoBit  := 7;
+                motoByte := motoByte + 1;
+            END_IF;
+        END_FOR;
 
     ELSE
-        (* Universeller Pfad: Bitgenaues Read-Modify-Write *)
+        (* Universeller Little-Endian Pfad: Bitgenaues Read-Modify-Write *)
         FOR b := 0 TO (BitLength - 1) DO
             currBitPos := StartBit + b;
             targetByte := currBitPos / 8;
@@ -131,28 +173,64 @@ IF bWrite THEN
 END_IF;
 
 (* ============================================================================ *)
-(* 3. LESEN (DECODE): Signal aus Data-Array extrahieren (Little Endian)        *)
+(* 3. LESEN (DECODE): Signal aus Data-Array extrahieren                         *)
 (* ============================================================================ *)
 (* Schnellpfad für byte-ausgerichtete Signale *)
 IF (bitOffset = 0) AND (BitLength = 8) THEN
     dwRaw := BYTE_TO_DWORD(Data[startByte]);
 
 ELSIF (bitOffset = 0) AND (BitLength = 16) THEN
-    dwRaw := BYTE_TO_DWORD(Data[startByte]) OR SHL(BYTE_TO_DWORD(Data[startByte + 1]), 8);
+    IF IsBigEndian THEN
+        dwRaw := SHL(BYTE_TO_DWORD(Data[startByte]), 8) OR BYTE_TO_DWORD(Data[startByte + 1]);
+    ELSE
+        dwRaw := BYTE_TO_DWORD(Data[startByte]) OR SHL(BYTE_TO_DWORD(Data[startByte + 1]), 8);
+    END_IF;
 
 ELSIF (bitOffset = 0) AND (BitLength = 24) THEN
-    dwRaw := BYTE_TO_DWORD(Data[startByte]) 
-          OR SHL(BYTE_TO_DWORD(Data[startByte + 1]), 8) 
-          OR SHL(BYTE_TO_DWORD(Data[startByte + 2]), 16);
+    IF IsBigEndian THEN
+        dwRaw := SHL(BYTE_TO_DWORD(Data[startByte]), 16)
+              OR SHL(BYTE_TO_DWORD(Data[startByte + 1]), 8)
+              OR BYTE_TO_DWORD(Data[startByte + 2]);
+    ELSE
+        dwRaw := BYTE_TO_DWORD(Data[startByte])
+              OR SHL(BYTE_TO_DWORD(Data[startByte + 1]), 8)
+              OR SHL(BYTE_TO_DWORD(Data[startByte + 2]), 16);
+    END_IF;
 
 ELSIF (bitOffset = 0) AND (BitLength = 32) THEN
-    dwRaw := BYTE_TO_DWORD(Data[startByte]) 
-          OR SHL(BYTE_TO_DWORD(Data[startByte + 1]), 8) 
-          OR SHL(BYTE_TO_DWORD(Data[startByte + 2]), 16) 
-          OR SHL(BYTE_TO_DWORD(Data[startByte + 3]), 24);
+    IF IsBigEndian THEN
+        dwRaw := SHL(BYTE_TO_DWORD(Data[startByte]), 24)
+              OR SHL(BYTE_TO_DWORD(Data[startByte + 1]), 16)
+              OR SHL(BYTE_TO_DWORD(Data[startByte + 2]), 8)
+              OR BYTE_TO_DWORD(Data[startByte + 3]);
+    ELSE
+        dwRaw := BYTE_TO_DWORD(Data[startByte])
+              OR SHL(BYTE_TO_DWORD(Data[startByte + 1]), 8)
+              OR SHL(BYTE_TO_DWORD(Data[startByte + 2]), 16)
+              OR SHL(BYTE_TO_DWORD(Data[startByte + 3]), 24);
+    END_IF;
+
+ELSIF IsBigEndian THEN
+    (* Universeller Motorola/Big-Endian Pfad (DBC Sawtooth: StartBit = MSB) *)
+    dwRaw    := 16#0;
+    motoByte := UINT_TO_INT(startByte);
+    motoBit  := UINT_TO_INT(bitOffset);
+    FOR b := 0 TO (BitLength - 1) DO
+        dwRaw := SHL(dwRaw, 1);
+        IF (motoByte >= 0) AND (motoByte <= 7) THEN
+            IF (BYTE_TO_DWORD(Data[motoByte]) AND SHL(DWORD#16#1, INT_TO_UINT(motoBit))) <> 16#0 THEN
+                dwRaw := dwRaw OR 16#1;
+            END_IF;
+        END_IF;
+        motoBit := motoBit - 1;
+        IF motoBit < 0 THEN
+            motoBit  := 7;
+            motoByte := motoByte + 1;
+        END_IF;
+    END_FOR;
 
 ELSE
-    (* Universeller Pfad: Bis zu 5 Bytes zusammenführen und shiften *)
+    (* Universeller Little-Endian Pfad: Bis zu 5 Bytes zusammenführen und shiften *)
     dwRaw := 16#0;
     FOR i := 0 TO 3 DO
         IF (startByte + i) <= 7 THEN

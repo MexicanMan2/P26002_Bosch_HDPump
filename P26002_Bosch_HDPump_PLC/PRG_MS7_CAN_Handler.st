@@ -33,6 +33,7 @@ VAR
 
     (* Hardware CAN-Broker Instanz (modular bis 32 Kanäle) *)
     fbBroker                    : FB_CAN_Broker_Modular;
+    fbCanRxWatchdog             : TOF; (* Verbindungs-Watchdog fuer MS7 CAN Rx (2 s Timeout) *)
     bBrokerReady                : BOOL;
     bBrokerError                : BOOL;
     nBrokerErrorID              : DINT;
@@ -191,11 +192,15 @@ IF NOT bConfigDone THEN
     canChannels[11].TxCobId := 16#750; canChannels[11].RxCobId := 0;
     canChannels[12].TxCobId := 16#760; canChannels[12].RxCobId := 0;
 
+    (* SEW MOVIAXIS Kanäle (Tx ID 16#003 / Rx ID 16#004) *)
+    canChannels[13].TxCobId := 16#003; canChannels[13].RxCobId := 0;
+    canChannels[14].RxCobId := 16#004; canChannels[14].TxCobId := 0;
+
     bConfigDone := TRUE;
 END_IF;
 
 (* ============================================================================ *)
-(* 1. Hardware CAN-Broker aufrufen (NumChannels := 12)                          *)
+(* 1. Hardware CAN-Broker aufrufen (NumChannels := 14)                          *)
 (* ============================================================================ *)
 fbBroker(
     Enable      := TRUE,
@@ -203,7 +208,7 @@ fbBroker(
     NetNb       := 1,
     CardNb      := 2,
     Chan        := 0,
-    NumChannels := 12,
+    NumChannels := 14,
     Channels    := canChannels,
     Ready       => bBrokerReady,
     Error       => bBrokerError,
@@ -222,44 +227,50 @@ fb_tecu_cpu(
     bWrite    := FALSE,
     Data      := canChannels[4].RxData
 );
-rTecu_cpu := fb_tecu_cpu.PhysValue;
+rRead_Tecu_cpu := fb_tecu_cpu.PhysValue;
 
 (* Kanal 1: ID 16#650 *)
 fb_prail_nom(
     CobId     := 16#650,
     StartBit  := 0,
     BitLength := 16,
+    IsBigEndian := TRUE,
+    Factor := 0.1,
     bWrite    := FALSE,
     Data      := canChannels[1].RxData
 );
-rPrail_nom := fb_prail_nom.PhysValue;
+rRead_Prail_nom := fb_prail_nom.PhysValue;
 
 fb_tfuel(
     CobId     := 16#650,
     StartBit  := 16,
     BitLength := 8,
+    Offset	  := -40,
     bWrite    := FALSE,
     Data      := canChannels[1].RxData
 );
-rTfuel := fb_tfuel.PhysValue;
+rRead_Tfuel := fb_tfuel.PhysValue;
 
 fb_toil(
     CobId     := 16#650,
     StartBit  := 24,
     BitLength := 8,
+    Offset	  := -40,
     bWrite    := FALSE,
     Data      := canChannels[1].RxData
 );
-rToil := fb_toil.PhysValue;
+rRead_Toil := fb_toil.PhysValue;
 
 fb_prail_650(
     CobId     := 16#650,
     StartBit  := 48,
     BitLength := 16,
+    IsBigEndian := TRUE,
+    Factor := 0.1,
     bWrite    := FALSE,
     Data      := canChannels[1].RxData
 );
-rPrail_650 := fb_prail_650.PhysValue;
+rRead_Prail_650 := fb_prail_650.PhysValue;
 
 (* Kanal 2: ID 16#660 *)
 fb_msv_divy_angle(
@@ -269,7 +280,7 @@ fb_msv_divy_angle(
     bWrite    := FALSE,
     Data      := canChannels[2].RxData
 );
-rMsv_divy_angle := fb_msv_divy_angle.PhysValue;
+rRead_Msv_divy_angle := fb_msv_divy_angle.PhysValue;
 
 fb_angle_eng_hdp(
     CobId     := 16#660,
@@ -278,7 +289,7 @@ fb_angle_eng_hdp(
     bWrite    := FALSE,
     Data      := canChannels[2].RxData
 );
-rAngle_eng_hdp := fb_angle_eng_hdp.PhysValue;
+rRead_Angle_eng_hdp := fb_angle_eng_hdp.PhysValue;
 
 fb_tinj(
     CobId     := 16#660,
@@ -287,44 +298,51 @@ fb_tinj(
     bWrite    := FALSE,
     Data      := canChannels[2].RxData
 );
-rTinj := fb_tinj.PhysValue;
+rRead_Tinj := fb_tinj.PhysValue;
 
 fb_prail_660(
     CobId     := 16#660,
     StartBit  := 48,
     BitLength := 16,
+    IsBigEndian := TRUE,
+    Factor := 0.1,
     bWrite    := FALSE,
     Data      := canChannels[2].RxData
 );
-rPrail_660 := fb_prail_660.PhysValue;
+rRead_Prail_660 := fb_prail_660.PhysValue;
 
 (* Kanal 3: ID 16#670 *)
 fb_tEKP(
     CobId     := 16#670,
     StartBit  := 0,
     BitLength := 16,
+    IsBigEndian := TRUE,
+    Factor		:= 0.01,
     bWrite    := FALSE,
     Data      := canChannels[3].RxData
 );
-rTekp := fb_tEKP.PhysValue;
+rRead_Tekp := fb_tEKP.PhysValue;
 
 fb_pEKP(
     CobId     := 16#670,
     StartBit  := 16,
     BitLength := 16,
+    IsBigEndian := TRUE,
+    Factor		:= 0.01,
     bWrite    := FALSE,
     Data      := canChannels[3].RxData
 );
-rPekp := fb_pEKP.PhysValue;
+rRead_Pekp := fb_pEKP.PhysValue;
 
 fb_pfuel(
     CobId     := 16#670,
     StartBit  := 32,
     BitLength := 8,
+    Factor	  := 0.05,
     bWrite    := FALSE,
     Data      := canChannels[3].RxData
 );
-rPfuel := fb_pfuel.PhysValue;
+rRead_Pfuel := fb_pfuel.PhysValue;
 
 (* Kanal 5: ID 16#680 (Drehzahl / RPM) *)
 fb_engine_RPM(
@@ -334,26 +352,38 @@ fb_engine_RPM(
     bWrite    := FALSE,
     Data      := canChannels[5].RxData
 );
-rEngine_RPM := fb_engine_RPM.PhysValue;
+rRead_Engine_RPM := fb_engine_RPM.PhysValue;
 
 (* Spiegelung in entkoppelte Task-Schnittstelle CAN_IF.Rx *)
-CAN_IF.Rx.rTecu_cpu       := rTecu_cpu;
-CAN_IF.Rx.rPrail_nom      := rPrail_nom;
-CAN_IF.Rx.rTfuel          := rTfuel;
-CAN_IF.Rx.rToil           := rToil;
-CAN_IF.Rx.rPrail_650      := rPrail_650;
-CAN_IF.Rx.rMsv_divy_angle := rMsv_divy_angle;
-CAN_IF.Rx.rAngle_eng_hdp  := rAngle_eng_hdp;
-CAN_IF.Rx.rTinj           := rTinj;
-CAN_IF.Rx.rPrail_660      := rPrail_660;
-CAN_IF.Rx.rTekp           := rTekp;
-CAN_IF.Rx.rPekp           := rPekp;
-CAN_IF.Rx.rPfuel          := rPfuel;
-CAN_IF.Rx.rEngine_RPM     := rEngine_RPM;
+CAN_IF.Rx.rTecu_cpu       := rRead_Tecu_cpu;
+CAN_IF.Rx.rPrail_nom      := rRead_Prail_nom;
+CAN_IF.Rx.rTfuel          := rRead_Tfuel;
+CAN_IF.Rx.rToil           := rRead_Toil;
+CAN_IF.Rx.rPrail_650      := rRead_Prail_650;
+CAN_IF.Rx.rMsv_divy_angle := rRead_Msv_divy_angle;
+CAN_IF.Rx.rAngle_eng_hdp  := rRead_Angle_eng_hdp;
+CAN_IF.Rx.rTinj           := rRead_Tinj;
+CAN_IF.Rx.rPrail_660      := rRead_Prail_660;
+CAN_IF.Rx.rTekp           := rRead_Tekp;
+CAN_IF.Rx.rPekp           := rRead_Pekp;
+CAN_IF.Rx.rPfuel          := rRead_Pfuel;
+CAN_IF.Rx.rEngine_RPM     := rRead_Engine_RPM;
 CAN_IF.Rx.bRxNew          := canChannels[1].RxNew OR canChannels[2].RxNew OR canChannels[3].RxNew OR canChannels[4].RxNew OR canChannels[5].RxNew;
+fbCanRxWatchdog(IN := CAN_IF.Rx.bRxNew AND NOT bBrokerError, PT := T#2s);
+CAN_IF.Rx.bConnected      := fbCanRxWatchdog.Q AND NOT bBrokerError;
 CAN_IF.bBrokerReady       := bBrokerReady;
 CAN_IF.bBrokerError       := bBrokerError;
 CAN_IF.nBrokerError       := nBrokerErrorID;
+
+(* Kanal 14: ID 16#004 (SEW MOVIAXIS Istwerte an 1-ms-Task uebergeben) *)
+CAN_IF.aSEW_RxData        := canChannels[14].RxData;
+CAN_IF.bSEW_RxNew         := canChannels[14].RxNew;
+
+(* Kanal 13: ID 16#003 (SEW MOVIAXIS Sollwerte zyklisch in jedem 10-ms-Zyklus senden) *)
+IF NOT canChannels[13].TxBusy THEN
+    canChannels[13].TxData := CAN_IF.aSEW_TxData;
+    canChannels[13].TxReq  := TRUE;
+END_IF;
 
 (* ============================================================================ *)
 (* 3. SENDEN (Tx): Botschaften packen und alle 100 ms an Broker übergeben       *)

@@ -1,0 +1,77 @@
+[SETTINGS]
+  (deviceInfo)
+    name = Bosch_HDPump
+    address = 10.10.0.21
+    protocol = 1
+    timeout = 3
+  (boot)
+    bootDevice = pcc
+    bootFile = sys/MxCCore
+    hostName = 
+    targetName = m200
+    ethernetAddress = 192.168.178.233:FFFFFF00
+    backplaneAddress = 
+    hostAddress = 
+    gatewayAddress = 
+    startScript = "cd:/pcc0;cd:/cfc0;;"
+    other = eth
+    procNumber = 0
+    flags = 0
+    user = M1
+    password = bachmann
+    currentBootDevice = /flash0/
+  (cpu)
+    type = 50
+    variant = 5
+    hwVariant = 0
+  (version)
+    mcore = V5.00.99
+    msys = V5.00.99
+[MEMORY]
+  (/flash0)
+    type = 3
+    org = 1
+    size = 62140416
+    free = 15054848
+    state = 1
+  (/ram0)
+    type = 1
+    org = 1
+    size = 4184064
+    free = 4184064
+    state = 1
+  (/pcc0)
+    type = 3
+    org = 1
+    size = 0
+    free = 0
+    state = 2
+  (/nvram0)
+    type = 2
+    org = 1
+    size = 450560
+    free = 429056
+    state = 1
+  (/nvram1)
+    type = 2
+    org = 1
+    size = 58368
+    free = 58368
+    state = 1
+[DRIVERS]
+  (Card2)
+    hwVariant = 0
+  (Card3)
+    hwVariant = 0
+  (Card4)
+    hwVariant = 0
+  (Card6)
+    hwVariant = 0
+  (Card15101)
+    hwVariant = 0
+  (Card15104)
+    hwVariant = 0
+  (Card15106)
+    hwVariant = 0
+  (Card15228)
+    hwVariant = 0

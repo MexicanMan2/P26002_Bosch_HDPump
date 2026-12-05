@@ -6,13 +6,15 @@ TYPE System :
 		warning     : BOOL;
 		error       : BOOL;
 		alarm       : BOOL;
+		Req_LockDoors : BOOL := FALSE; (* Anforderung Tuerverriegelung an Sicherheits-SPS (SLC) *)
 
 		(* Safety-Alarme (sofortige Sicherheitsabschaltung in jedem Zustand) *)
 		ALARM_NotAusTaster_1_STFS1               : BOOL := FALSE;
 		ALARM_EmgStop_bySoftware_activated       : BOOL := FALSE;
-		ALARM_SLC_NotSafe                        : BOOL := FALSE; (* Safety PLC (SLC) nicht im Zustand SAFE *)
+		ALARM_SLC_NotRunning                     : BOOL := FALSE; (* Safety Programm PLC (SLC) läuft nicht *)
 		ALARM_HC_TESTING                         : BOOL := FALSE;
 		ALARM_HC_SUPPLY                          : BOOL := FALSE;
+		ALARM_DOORS_NOT_LOCKED					 : BOOL := FALSE;
 		ALARM_DOOR_TESTING                       : BOOL := FALSE;
 		ALARM_DOOR_DRIVE                         : BOOL := FALSE;
 		ALARM_DOOR_KW                            : BOOL := FALSE;
@@ -20,8 +22,8 @@ TYPE System :
 		ALARM_EXHAUST_SUPPLY                     : BOOL := FALSE;
 		ALARM_LEAKAGE_TESTING                    : BOOL := FALSE;
 		ALARM_LEAKAGE_SUPPLY                     : BOOL := FALSE;
-		ALARM_QA1_Discrepancy                    : BOOL := FALSE;
-		ALARM_QA2_Discrepancy                    : BOOL := FALSE;
+		ALARM_QA6_Discrepancy                    : BOOL := FALSE;
+		ALARM_QA7_Discrepancy                    : BOOL := FALSE;
 		ALARM_NotAusTaster_1_STFS1_Discrepancy   : BOOL := FALSE;
 
 		(* Prozess- & Geraetefehler (Anlagenstopp im Automatikbetrieb) *)

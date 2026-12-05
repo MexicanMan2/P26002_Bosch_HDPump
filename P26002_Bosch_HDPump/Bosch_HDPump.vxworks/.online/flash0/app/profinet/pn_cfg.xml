@@ -7,7 +7,7 @@
       <Key AID="2">32768</Key>
       <Variable Name="LADDR">
         <AID>10</AID>
-        <Value Datatype="Scalar" Valuetype="UINT16">267</Value>
+        <Value Datatype="Scalar" Valuetype="UINT16">269</Value>
       </Variable>
       <Variable Name="DataRecordsConf">
         <AID>11</AID>
@@ -22,7 +22,7 @@
       </Variable>
       <Link>
         <AID>16</AID>
-        <TargetRID>2296447245</TargetRID>
+        <TargetRID>2296447247</TargetRID>
       </Link>
     </Object>
     <Object Name="Port 1">
@@ -30,7 +30,7 @@
       <Key AID="2">32769</Key>
       <Variable Name="LADDR">
         <AID>10</AID>
-        <Value Datatype="Scalar" Valuetype="UINT16">268</Value>
+        <Value Datatype="Scalar" Valuetype="UINT16">270</Value>
       </Variable>
       <Variable Name="DataRecordsConf">
         <AID>11</AID>
@@ -39,11 +39,11 @@
     </Object>
   </Object>
   <Object Name="PROFINET IO-System">
-    <RID>2296447245</RID>
+    <RID>2296447247</RID>
     <ClassRID>5</ClassRID>
     <Variable Name="LADDR">
       <AID>10</AID>
-      <Value Datatype="Scalar" Valuetype="UINT16">269</Value>
+      <Value Datatype="Scalar" Valuetype="UINT16">271</Value>
     </Variable>
     <Variable Name="IOsysParamConfig">
       <AID>15</AID>
@@ -52,7 +52,7 @@
       </Value>
     </Variable>
     <Object Name="profibusmaster">
-      <GSDMLFile>gsdml-v2.31-adfweb-hd67604_nursew-20261116.xml</GSDMLFile>
+      <GSDMLFile>gsdml-v2.31-adfweb-hd67604_p26002_boschhdpump_v1-20261204.xml</GSDMLFile>
       <ClassRID>6</ClassRID>
       <Key AID="3">1</Key>
       <Variable Name="DeactivatedConfig">
@@ -61,16 +61,16 @@
       </Variable>
       <Variable Name="LADDR">
         <AID>10</AID>
-        <Value Datatype="Scalar" Valuetype="UINT16">272</Value>
+        <Value Datatype="Scalar" Valuetype="UINT16">274</Value>
       </Variable>
       <Variable Name="IODevParamConfig">
         <AID>13</AID>
         <Value Datatype="SparseArray" Valuetype="BLOB">
           <Field Key="12384" Length="32">3060001C01000000111100420001200000000001000000000000000000000000</Field>
-          <Field Key="12545" Length="240">310100EC010000000001000000000000000300740100000000000000000100008002000000040001000000000000000000000001000000010001000000008000000000000001000000000001000000010001000000008001000000000002000000000001000000010001000000008002000000000002000000000001000000010001000000000038010000040000000000010000000100000001000100000000000100030000000100080001000100000000000000080001000100000000002C0100007F0000000000020000000100000001000100000000007F00010000000100010001000100000000000000000000</Field>
-          <Field Key="12544" Length="64">3100003C01010000010000017024A81F48AA684CB950BEF24B3C1505000000110258000000000000000000000000000000000000000000000000000000000000</Field>
-          <Field Key="12546" Length="272">3102010C01000000000200800100000100018892000000000002001080000020000200010000FFFFFFFF000600060000C000000000000000000000000000000000000000000100000000000600000001000000000000800000010000000080010002000000008002000300000004000100040000007F0001000E00000000000100040001000D0000000000800100000200028892000000000002000F80010020000200010000FFFFFFFF000600060000C000000000000000000000000000000000000000000100000000000100040001000500000000000600000001000000000000800000010000000080010002000000008002000300000004000100040000007F0001000E00000000000000000000</Field>
-          <Field Key="12549" Length="58">31050036010000000001002C0024E05000000609002001000000060100180100000000000001EDA070E519274A6772BE3E1863D6720000000000</Field>
+          <Field Key="12545" Length="272">3101010C01000000000100000000000000040074010000000000000000010000800200000004000100000000000000000000000100000001000100000000800000000000000100000000000100000001000100000000800100000000000200000000000100000001000100000000800200000000000200000000000100000001000100000000002C010000030000000000010000000100000001000100000000000100010000000100140001000100000000002C010000050000000000020000000100000001000100000000000200010000000100140001000100000000002C0100007F0000000000030000000100000001000100000000007F00010000000100020001000100000000000000000000</Field>
+          <Field Key="12544" Length="64">3100003C0101000001000001FAA4359EE41C144C9D7806E5D6D7C6A5000000110258000000000000000000000000000000000000000000000000000000000000</Field>
+          <Field Key="12546" Length="272">3102010C01000000000200800100000100018892000000000002003180000020000200010000FFFFFFFF000600060000C0000000000000000000000000000000000000000001000000000007000000010000000000008000000100000000800100020000000080020003000000030001000400000005000100190000007F0001002E000000000000000000800100000200028892000000000002000780010020000200010000FFFFFFFF000600060000C000000000000000000000000000000000000000000100000000000000000007000000010000000000008000000100000000800100020000000080020003000000030001000400000005000100050000007F0001000600000000000000000000</Field>
+          <Field Key="12549" Length="58">31050036010000000001002C0024E05000000609002001000000060100180100000000000001738D3C915D5E718368415DE84A465DE800000000</Field>
           <Field Key="12551" Length="28">310700180100000001000001889200000000000000010003C000A000</Field>
         </Value>
       </Variable>
@@ -92,7 +92,7 @@
           <Key AID="2">65520</Key>
           <Variable Name="LADDR">
             <AID>10</AID>
-            <Value Datatype="Scalar" Valuetype="UINT16">270</Value>
+            <Value Datatype="Scalar" Valuetype="UINT16">272</Value>
           </Variable>
           <Variable Name="DataRecordsConf">
             <AID>11</AID>
@@ -108,7 +108,7 @@
           <Key AID="2">1</Key>
           <Variable Name="LADDR">
             <AID>10</AID>
-            <Value Datatype="Scalar" Valuetype="UINT16">273</Value>
+            <Value Datatype="Scalar" Valuetype="UINT16">275</Value>
           </Variable>
           <Variable Name="DataRecordsConf">
             <AID>11</AID>
@@ -124,7 +124,7 @@
           <Key AID="2">32768</Key>
           <Variable Name="LADDR">
             <AID>10</AID>
-            <Value Datatype="Scalar" Valuetype="UINT16">274</Value>
+            <Value Datatype="Scalar" Valuetype="UINT16">276</Value>
           </Variable>
           <Variable Name="DataRecordsConf">
             <AID>11</AID>
@@ -140,7 +140,7 @@
           <Key AID="2">32769</Key>
           <Variable Name="LADDR">
             <AID>10</AID>
-            <Value Datatype="Scalar" Valuetype="UINT16">275</Value>
+            <Value Datatype="Scalar" Valuetype="UINT16">277</Value>
           </Variable>
           <Variable Name="DataRecordsConf">
             <AID>11</AID>
@@ -156,7 +156,7 @@
           <Key AID="2">32770</Key>
           <Variable Name="LADDR">
             <AID>10</AID>
-            <Value Datatype="Scalar" Valuetype="UINT16">276</Value>
+            <Value Datatype="Scalar" Valuetype="UINT16">278</Value>
           </Variable>
           <Variable Name="DataRecordsConf">
             <AID>11</AID>
@@ -168,15 +168,15 @@
           </Variable>
         </Object>
       </Object>
-      <Object Name="Module_1_4">
+      <Object Name="Module_1_3">
         <ClassRID>7</ClassRID>
-        <Key AID="1">4</Key>
+        <Key AID="1">3</Key>
         <Object Name="(Sub)Module">
           <ClassRID>10</ClassRID>
           <Key AID="2">1</Key>
           <Variable Name="LADDR">
             <AID>10</AID>
-            <Value Datatype="Scalar" Valuetype="UINT16">278</Value>
+            <Value Datatype="Scalar" Valuetype="UINT16">280</Value>
           </Variable>
           <Variable Name="DataRecordsConf">
             <AID>11</AID>
@@ -192,9 +192,40 @@
             <AID>5</AID>
             <Value Datatype="Scalar" Valuetype="STRUCT">
               <Element AID="6" Datatype="Scalar" Valuetype="UINT32">0</Element>
-              <Element AID="7" Datatype="Scalar" Valuetype="UINT16">8</Element>
+              <Element AID="7" Datatype="Scalar" Valuetype="UINT16">20</Element>
               <Element AID="8" Datatype="Scalar" Valuetype="UINT32">0</Element>
-              <Element AID="9" Datatype="Scalar" Valuetype="UINT16">8</Element>
+              <Element AID="9" Datatype="Scalar" Valuetype="UINT16">0</Element>
+            </Value>
+          </Variable>
+        </Object>
+      </Object>
+      <Object Name="Module_1_5">
+        <ClassRID>7</ClassRID>
+        <Key AID="1">5</Key>
+        <Object Name="(Sub)Module">
+          <ClassRID>10</ClassRID>
+          <Key AID="2">1</Key>
+          <Variable Name="LADDR">
+            <AID>10</AID>
+            <Value Datatype="Scalar" Valuetype="UINT16">282</Value>
+          </Variable>
+          <Variable Name="DataRecordsConf">
+            <AID>11</AID>
+            <Value Datatype="SparseArray" Valuetype="BLOB">
+              <Field Key="128" Length="2">0200</Field>
+            </Value>
+          </Variable>
+          <Variable Name="DataRecordsTransferSequence">
+            <AID>14</AID>
+            <Value Datatype="Scalar" Length="0" Valuetype="BLOB"/>
+          </Variable>
+          <Variable Name="IOmapping">
+            <AID>5</AID>
+            <Value Datatype="Scalar" Valuetype="STRUCT">
+              <Element AID="6" Datatype="Scalar" Valuetype="UINT32">20</Element>
+              <Element AID="7" Datatype="Scalar" Valuetype="UINT16">20</Element>
+              <Element AID="8" Datatype="Scalar" Valuetype="UINT32">0</Element>
+              <Element AID="9" Datatype="Scalar" Valuetype="UINT16">0</Element>
             </Value>
           </Variable>
         </Object>
@@ -207,7 +238,7 @@
           <Key AID="2">1</Key>
           <Variable Name="LADDR">
             <AID>10</AID>
-            <Value Datatype="Scalar" Valuetype="UINT16">280</Value>
+            <Value Datatype="Scalar" Valuetype="UINT16">284</Value>
           </Variable>
           <Variable Name="DataRecordsConf">
             <AID>11</AID>
@@ -220,8 +251,8 @@
           <Variable Name="IOmapping">
             <AID>5</AID>
             <Value Datatype="Scalar" Valuetype="STRUCT">
-              <Element AID="6" Datatype="Scalar" Valuetype="UINT32">8</Element>
-              <Element AID="7" Datatype="Scalar" Valuetype="UINT16">1</Element>
+              <Element AID="6" Datatype="Scalar" Valuetype="UINT32">40</Element>
+              <Element AID="7" Datatype="Scalar" Valuetype="UINT16">2</Element>
               <Element AID="8" Datatype="Scalar" Valuetype="UINT32">0</Element>
               <Element AID="9" Datatype="Scalar" Valuetype="UINT16">0</Element>
             </Value>

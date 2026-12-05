@@ -5,5 +5,10 @@ TYPE ST_CAN_Interface :
 		bBrokerReady: BOOL := FALSE;
 		bBrokerError: BOOL := FALSE;
 		nBrokerError: DINT := 0;
+
+		(* SEW MOVIAXIS CAN Prozessdaten (ID 16#003 Tx / ID 16#004 Rx, Little-Endian) *)
+		aSEW_TxData : ARRAY [0..7] OF BYTE;
+		aSEW_RxData : ARRAY [0..7] OF BYTE;
+		bSEW_RxNew  : BOOL := FALSE;
 	END_STRUCT
 END_TYPE

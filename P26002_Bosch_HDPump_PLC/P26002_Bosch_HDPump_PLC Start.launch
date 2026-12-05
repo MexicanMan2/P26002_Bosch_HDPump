@@ -5,25 +5,23 @@
     <booleanAttribute key="installPermanently" value="false"/>
     <stringAttribute key="installationMode" value="PERMANENT"/>
     <intAttribute key="lineNumber" value="0"/>
-    <mapAttribute key="moduleConfig">
-        <mapEntry key="BaseParms.Priority" value="93"/>
-    </mapAttribute>
-    <stringAttribute key="moduleFilename" value="bin/P26001_H.m"/>
+    <mapAttribute key="moduleConfig"/>
+    <stringAttribute key="moduleFilename" value="bin/P26002_B.m"/>
     <intAttribute key="moduleIdentity" value="0"/>
-    <stringAttribute key="moduleInstanceName" value="P26001_H"/>
+    <stringAttribute key="moduleInstanceName" value="P26002_B"/>
     <booleanAttribute key="org.eclipse.debug.core.ATTR_FORCE_SYSTEM_CONSOLE_ENCODING" value="false"/>
     <listAttribute key="org.eclipse.debug.core.MAPPED_RESOURCE_PATHS">
-        <listEntry value="/P26001_HiERN_Hoplyt_PLC"/>
+        <listEntry value="/P26002_Bosch_HDPump_PLC"/>
     </listAttribute>
     <listAttribute key="org.eclipse.debug.core.MAPPED_RESOURCE_TYPES">
         <listEntry value="4"/>
     </listAttribute>
     <booleanAttribute key="overrideConfig" value="false"/>
     <stringAttribute key="profileName" value=""/>
-    <stringAttribute key="projectName" value="P26001_HiERN_Hoplyt_PLC"/>
+    <stringAttribute key="projectName" value="P26002_Bosch_HDPump_PLC"/>
     <booleanAttribute key="sendEOI" value="true"/>
     <stringAttribute key="sequence" value="RUN"/>
-    <stringAttribute key="targetName" value="/P26001_HiERN_Hoplyt_Project/Hoplyt.vxworks"/>
+    <stringAttribute key="targetName" value="/P26002_Bosch_HDPump_Prj/Bosch_HDPump.vxworks"/>
     <booleanAttribute key="targetSelectionOnLaunch" value="false"/>
     <stringAttribute key="visualizationNames" value=""/>
 </launchConfiguration>

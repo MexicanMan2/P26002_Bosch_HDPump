@@ -152,8 +152,9 @@ ACTION ACT_Read
     rActualCurrent := INT_TO_REAL(nActualCurrent);
 
     (* ======================================================================== *)
-    (* 3. Status- und Diagnoseauswertung                                        *)
+    (* 3. Status- und Diagnoseauswertung (SEW ZSW1: Bit 1 = Bereit, Bit 5 = Fehler) *)
     (* ======================================================================== *)
+    (* SEW Statuswort 1: Bit 0 = Freigabe/Bereit, Bit 1 = Stoerung, Bit 2 = Endstufe, Bit 3 = Bremse *)
     bReady := (nStatusWord AND 16#0001) <> 16#0000;
     bError := (nStatusWord AND 16#0002) <> 16#0000;
     nErrorCode := WORD_TO_INT(nDiagInfo);
