@@ -209,15 +209,15 @@ CASE State OF
 			END_IF;
 		END_IF;
 	    
-	    (* 5. Falls im Warmhalte-Wartezustand: pruefen ob naechster OP (z. B. Pos 2) jetzt befuellt wurde *)
+	    (* 5. Falls im Warmhalte-Wartezustand: Neustart ab OP_List[1] erst bei Klick auf User.Input.start *)
 	    IF bWaitingForNextOP THEN
-	    	IF (nCurrentOPIndex >= 1) AND (nCurrentOPIndex <= 10) THEN
-	    		IF IO_GlobalOP_List[nCurrentOPIndex].ProfileConfig.bDataReady AND
-	    		   NOT IO_GlobalOP_List[nCurrentOPIndex].processed THEN
-	    			current_OP := IO_GlobalOP_List[nCurrentOPIndex];
-	    			current_OP.ProfileConfig.bProfileValid := TRUE;
-	    			bWaitingForNextOP := FALSE;
-	    		END_IF;
+	    	IF IO_User.Input.start AND IO_GlobalOP_List[1].ProfileConfig.bDataReady THEN
+	    		nCurrentOPIndex := 1;
+	    		IO_GlobalOP_List[1].processed := FALSE;
+	    		current_OP := IO_GlobalOP_List[1];
+	    		current_OP.ProfileConfig.bProfileValid := TRUE;
+	    		bWaitingForNextOP := FALSE;
+	    		IO_User.Input.start := FALSE;
 	    	END_IF;
 	    END_IF;
 
