@@ -11,6 +11,7 @@ TYPE UserSettings :
 		OilConditioning_max_pressure    : REAL := 10.0; (* Sicherheitsgrenze Oeldruck [bar] *)
 		OilConditioning_max_temperature : REAL := 90.0; (* Sicherheitsgrenze Oeltemperatur [°C] *)
 		FuelSupply_max_pressure         : REAL := 10.0; (* Sicherheitsgrenze Kraftstoffdruck [bar] *)
+		FuelSupply_max_temperature      : REAL := 100.0; (* Sicherheitsgrenze Kraftstofftemperatur MS7 [°C] *)
 		FuelTank_min_limit              : REAL := 0.0;  (* Tank Leer-Grenzwert [%] *)
 		FuelTank_max_limit              : REAL := 100.0; (* Tank Voll-Grenzwert [%] *)
 		

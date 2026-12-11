@@ -32,6 +32,7 @@ TYPE System :
 		ERROR_ECU_ERROR                          : BOOL := FALSE; (* Bosch MS7 ECU Stoerung (%ID3.1 > 10000) *)
 		ERROR_FuelTank_Empty                     : BOOL := FALSE; (* Kraftstoffvorrat leer *)
 		ERROR_Fuel_Overpressure                  : BOOL := FALSE; (* Kraftstoff-Vordruck > Sicherheitsgrenze *)
+		ERROR_Fuel_Overtemperature               : BOOL := FALSE; (* Kraftstofftemperatur MS7 > Sicherheitsgrenze *)
 		ERROR_Oil_Overpressure                   : BOOL := FALSE; (* Oeldruck > Sicherheitsgrenze *)
 		ERROR_Oil_Overtemperature                : BOOL := FALSE; (* Oeltemperatur > Sicherheitsgrenze *)
 		ERROR_Sensor_OilPressure_WireBreak       : BOOL := FALSE; (* Drahtbruch Oeldrucksensor *)

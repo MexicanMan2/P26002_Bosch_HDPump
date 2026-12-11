@@ -223,7 +223,7 @@ CASE State OF
 
 	    (* 6. Umschaltung auf Kraftstoff-Betriebsdruck sobald gueltiger OP anliegt, Oel >= 55 °C, Thermostat auf Soll & Kaltstart-RPM erreicht *)
 	    IF (NOT bWaitingForNextOP) AND
-	       (IO_OilConditioning.actualOil_temperature >= (coldStart_oil_min_tempterature + 5.0)) AND
+	       (IO_OilConditioning.actualOil_temperature >= (coldStart_oil_min_tempterature)) AND
 	       IO_Thermostat.SVreached AND
 	       rpm_rampup_Done THEN
 	    	bNormalPressuresActive := TRUE;

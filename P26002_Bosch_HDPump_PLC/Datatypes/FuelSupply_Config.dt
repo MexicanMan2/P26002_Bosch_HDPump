@@ -4,5 +4,6 @@ TYPE FuelSupply_Config :
 		pressure_tolerance : REAL := 0.5; (* bar *)
 		PID                : ARRAY [1..3] OF REAL;
 		max_pressure       : REAL := 10.0; (* bar *)
+		max_temperature    : REAL := 100.0; (* °C, Sicherheitsgrenze MS7 rTfuel *)
 	END_STRUCT
 END_TYPE

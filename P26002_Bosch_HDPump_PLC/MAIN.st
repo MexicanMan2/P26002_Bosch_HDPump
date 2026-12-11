@@ -135,6 +135,9 @@ ACTION ACT_InitSystem
 	IF User.Settings.FuelSupply_max_pressure <= 0.0 THEN
 		User.Settings.FuelSupply_max_pressure := 10.0;
 	END_IF;
+	IF User.Settings.FuelSupply_max_temperature <= 0.0 THEN
+		User.Settings.FuelSupply_max_temperature := 100.0;
+	END_IF;
 	IF User.Settings.FuelTank_max_limit <= 0.0 THEN
 		User.Settings.FuelTank_min_limit := 0.0;
 		User.Settings.FuelTank_max_limit := 100.0;
@@ -181,6 +184,9 @@ ACTION ACT_SyncSettings
 	END_IF;
 	IF User.Settings.FuelSupply_max_pressure > 0.0 THEN
 		FuelSupply.Config.max_pressure := User.Settings.FuelSupply_max_pressure;
+	END_IF;
+	IF User.Settings.FuelSupply_max_temperature > 0.0 THEN
+		FuelSupply.Config.max_temperature := User.Settings.FuelSupply_max_temperature;
 	END_IF;
 	IF (User.Settings.SupplyFuelPumpPIDsettings[1] <> 0.0) OR (User.Settings.SupplyFuelPumpPIDsettings[2] <> 0.0) THEN
 		FuelSupply.Config.PID := User.Settings.SupplyFuelPumpPIDsettings;
@@ -261,6 +267,7 @@ ACTION ACT_CheckErrors
 	system.ERROR_ECU_ERROR                    := NOT (%ID3.1 > 10000);
 	system.ERROR_FuelTank_Empty               := fbFuelTank.TankEmptyAlarm;
 	system.ERROR_Fuel_Overpressure            := FuelSupply.overpressure_error;
+	system.ERROR_Fuel_Overtemperature         := FuelSupply.overtemperature_error;
 	system.ERROR_Oil_Overpressure             := OilConditioning.overpressure_error;
 	system.ERROR_Oil_Overtemperature          := OilConditioning.overtemperature_error;
 	system.ERROR_Sensor_OilPressure_WireBreak := Sensor_OilPressure.wire_break;
@@ -278,9 +285,10 @@ ACTION ACT_CheckErrors
 	ERROR_ARRAY[8]  := system.ERROR_Sensor_OilPressure_WireBreak;
 	ERROR_ARRAY[9]  := system.ERROR_Sensor_FuelTank_WireBreak;
 	ERROR_ARRAY[10] := system.ERROR_AutomaticOperation;
+	ERROR_ARRAY[11] := system.ERROR_Fuel_Overtemperature;
 
-	(* Reserve 11..50 *)
-	FOR i := 11 TO 50 DO
+	(* Reserve 12..50 *)
+	FOR i := 12 TO 50 DO
 		ERROR_ARRAY[i] := FALSE;
 	END_FOR;
 
@@ -651,6 +659,7 @@ ACTION ACT_Devices_Conditioning
 	fbFuelSupply(
 		fbIO_FuelSupply             := FuelSupply,
 		FuelPressure_AV             := CAN_IF.Rx.rPfuel,
+		FuelTemperature_AV          := CAN_IF.Rx.rTfuel,
 		HW_DI_FuelTank_Empty        := FuelTank.tank_empty_alarm,
 		HW_AO_FuelPumpSupplyVoltage => %QD3.3,
 		HW_DO_EnableAdjPowerSupply => %QX4.3
@@ -683,9 +692,15 @@ ACTION ACT_TaskInterface_Sync
 	END_IF;
 
 	(* Rueckmeldungen aus 1-ms-Antrieb in 100-ms-Strukturen spiegeln *)
-	User.Output.nActualLaps            := Drive_IF.Status.nCompletedLaps;
+	(* Waehrend OP_PREP (Vorkonditionierung) 0 anzeigen statt Altwert des letzten Laufs *)
+	IF (system.state = SYS_AUTO_BUSY) AND (AutomaticOperation.State = OP_PREP) THEN
+		User.Output.nActualLaps := 0;
+		User.Output.tActualTime := T#0s;
+	ELSE
+		User.Output.nActualLaps := Drive_IF.Status.nCompletedLaps;
+		User.Output.tActualTime := Drive_IF.Status.tElapsedTime;
+	END_IF;
 	User.Output.nFreeTriggerCount      := Drive_IF.Status.nFreeTriggerCount;
-	User.Output.tActualTime            := Drive_IF.Status.tElapsedTime;
 
 	(* ========================================================================= *)
 	(* B. Synchronisation mit PRG_MS7_CAN_Handler (10-ms-Kommunikationstask)     *)
@@ -764,6 +779,8 @@ ACTION ACT_BuildStatusMessage
 			system.status_msg := 'ERROR: Kraftstofftank leer!';
 		ELSIF system.ERROR_Fuel_Overpressure THEN
 			system.status_msg := 'ERROR: Kraftstoff-Ueberdruck!';
+		ELSIF system.ERROR_Fuel_Overtemperature THEN
+			system.status_msg := 'ERROR: Kraftstoff-Uebertemperatur (MS7)!';
 		ELSIF system.ERROR_Oil_Overpressure THEN
 			system.status_msg := 'ERROR: Oel-Ueberdruck!';
 		ELSIF system.ERROR_Oil_Overtemperature THEN

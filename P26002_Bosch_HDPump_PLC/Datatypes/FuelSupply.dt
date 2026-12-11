@@ -9,6 +9,7 @@ TYPE FuelSupply :
 		SV				: REAL; (* Pressure in bar *)
 		SVreq			: REAL; (* Pressure in bar *)
 		AV				: REAL; (* Pressure in bar *)
+		actual_temperature : REAL := 0.0; (* Kraftstofftemperatur aus MS7 CAN rTfuel [°C] *)
 		SVaccepted           : BOOL := FALSE;           (* TRUE = Sollwert übernommen *)
 		SVreached            : BOOL := FALSE;   
 		pressure_tolerance : REAL := 0.5;			
@@ -16,7 +17,8 @@ TYPE FuelSupply :
 		PID	: ARRAY [1..3] OF REAL;
 		setPID : BOOL;
 		pid_error : DINT;
-		overpressure_error : BOOL := FALSE; (* TRUE = Kraftstoffdruck > Config.max_pressure *)
+		overpressure_error    : BOOL := FALSE; (* TRUE = Kraftstoffdruck > Config.max_pressure *)
+		overtemperature_error : BOOL := FALSE; (* TRUE = Kraftstofftemperatur MS7 > Config.max_temperature *)
 		Config : FuelSupply_Config; (* Remanente Einstellwerte *)
 	END_STRUCT
 END_TYPE

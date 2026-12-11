@@ -1,6 +1,7 @@
 FUNCTION_BLOCK FB_FuelSupply
 VAR_INPUT
 	FuelPressure_AV      : REAL; (* Ist-Druck aus CAN rPfuel *)
+	FuelTemperature_AV   : REAL; (* Ist-Kraftstofftemperatur aus MS7 CAN rTfuel [°C] *)
 	HW_DI_FuelTank_Empty : BOOL;
 END_VAR
 
@@ -16,8 +17,9 @@ END_VAR
 VAR
 	init                    : BOOL := FALSE;
 	bRunning                : BOOL := FALSE;
-	max_fuelsupply_pressure : REAL := 10.0; (* bar *)
-	voltage_val             : REAL := 0.0;
+	max_fuelsupply_pressure    : REAL := 10.0; (* bar *)
+	max_fuelsupply_temperature : REAL := 100.0; (* °C *)
+	voltage_val                : REAL := 0.0;
 
 	Enable                  : INT := 0;
 	PID_Controller          : Cont_PIDT1_Par;
@@ -40,12 +42,20 @@ ELSE
 	max_fuelsupply_pressure := 10.0;
 END_IF;
 
-fbIO_FuelSupply.tank_empty := HW_DI_FuelTank_Empty;
-fbIO_FuelSupply.AV         := FuelPressure_AV;
+IF fbIO_FuelSupply.Config.max_temperature > 0.0 THEN
+	max_fuelsupply_temperature := fbIO_FuelSupply.Config.max_temperature;
+ELSE
+	max_fuelsupply_temperature := 100.0;
+END_IF;
+
+fbIO_FuelSupply.tank_empty         := HW_DI_FuelTank_Empty;
+fbIO_FuelSupply.AV                 := FuelPressure_AV;
+fbIO_FuelSupply.actual_temperature := FuelTemperature_AV;
 
 (* 1b. Prozessueberwachung & Toleranzvergleich (immer aktiv, auch im Standby!) *)
-fbIO_FuelSupply.overpressure_error := (fbIO_FuelSupply.AV > max_fuelsupply_pressure);
-fbIO_FuelSupply.SVreached          := (ABS(fbIO_FuelSupply.AV - fbIO_FuelSupply.SV) <= fbIO_FuelSupply.pressure_tolerance);
+fbIO_FuelSupply.overpressure_error    := (fbIO_FuelSupply.AV > max_fuelsupply_pressure);
+fbIO_FuelSupply.overtemperature_error := (fbIO_FuelSupply.actual_temperature > max_fuelsupply_temperature);
+fbIO_FuelSupply.SVreached             := (ABS(fbIO_FuelSupply.AV - fbIO_FuelSupply.SV) <= fbIO_FuelSupply.pressure_tolerance);
 
 ACT_SET_PIDvalues;
 IF NOT init THEN
